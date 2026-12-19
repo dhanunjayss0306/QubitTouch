@@ -8,7 +8,7 @@ CHALLENGES = [
         "goal": "Only |00> and |11>, each 50%.",
         "num_qubits": 2,
         "target": {"00": 0.5, "11": 0.5},
-        "hint": "H on q0 first, then link q1 to it.",
+        "hint": "H on q0 first, then link q1 to it.", "optimal_gates": 2,
     },
     {
         "id": "flip-q1",
@@ -16,7 +16,7 @@ CHALLENGES = [
         "goal": "|01> with 100% probability. Touch q1, leave q0 alone.",
         "num_qubits": 2,
         "target": {"01": 1.0},
-        "hint": "One X gate, on the right qubit.",
+        "hint": "One X gate, on the right qubit.", "optimal_gates": 1,
     },
     {
         "id": "make-10",
@@ -24,7 +24,7 @@ CHALLENGES = [
         "goal": "|10> with 100% probability.",
         "num_qubits": 2,
         "target": {"10": 1.0},
-        "hint": "Labels read q0 first.",
+        "hint": "Labels read q0 first.", "optimal_gates": 1,
     },
     {
         "id": "superposition",
@@ -32,7 +32,7 @@ CHALLENGES = [
         "goal": "All four outcomes at 25% each.",
         "num_qubits": 2,
         "target": {"00": 0.25, "01": 0.25, "10": 0.25, "11": 0.25},
-        "hint": "H on both qubits, no linking gate.",
+        "hint": "H on both qubits, no linking gate.", "optimal_gates": 2,
     },
 ]
 
@@ -61,4 +61,6 @@ def check(request: ChallengeCheckRequest) -> dict:
         "probabilities": probabilities,
         "target": challenge["target"],
         "hint": None if passed else challenge["hint"],
+        "optimal_gates": challenge["optimal_gates"],
+        "gates_used": len(request.gates),
     }

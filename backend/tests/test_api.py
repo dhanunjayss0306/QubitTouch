@@ -86,3 +86,11 @@ def test_invalid_gate_rejected():
         json={"num_qubits": 2, "gates": [{"name": "CNOT", "target": 1}]},
     )
     assert response.status_code == 422
+
+
+def test_mode_all_single_call():
+    body = simulate(BELL, mode="all", shots=256)
+    assert abs(body["modes"]["ideal"]["probabilities"]["00"] - 0.5) < 1e-9
+    assert body["modes"]["noisy"]["probabilities"]["01"] > 0.01
+    assert sum(body["modes"]["shots"]["counts"].values()) == 256
+    assert "OPENQASM" in body["qasm"]
