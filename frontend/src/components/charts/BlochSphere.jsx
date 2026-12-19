@@ -36,15 +36,14 @@ export default function BlochSphere({ vector }) {
     const cy = cssSize / 2;
     const R = cssSize / 2 - 34;
 
-    const project = (x, y, z) => {
+    const project = (px0, py0, pz0) => {
       const { yaw, pitch } = viewRef.current;
-      // Rotate around Z (yaw), then tilt X (pitch)
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const x1 = x * cosY - y * sinY;
-      const y1 = x * sinY + y * cosY;
+      const x1 = px0 * cosY - py0 * sinY;
+      const y1 = px0 * sinY + py0 * cosY;
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-      const z2 = z * cosP - y1 * sinP;
-      const depth = z * sinP + y1 * cosP;
+      const z2 = pz0 * cosP - y1 * sinP;
+      const depth = pz0 * sinP + y1 * cosP;
       return { px: cx + x1 * R, py: cy - z2 * R, depth };
     };
 
@@ -56,8 +55,8 @@ export default function BlochSphere({ vector }) {
       ctx.beginPath();
       for (let i = 0; i <= 72; i++) {
         const t = (i / 72) * Math.PI * 2;
-        const [x, y, z] = fn(t);
-        const { px, py } = project(x, y, z);
+        const [gx, gy, gz] = fn(t);
+        const { px, py } = project(gx, gy, gz);
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -85,23 +84,23 @@ export default function BlochSphere({ vector }) {
 
       ctx.clearRect(0, 0, cssSize, cssSize);
 
-      // Pale shell and blue axes match the flat light interface.
+      // Matte Kokushoku sphere shell and Delicioso wireframes (exact palette)
       const grad = ctx.createRadialGradient(cx - 24, cy - 28, 8, cx, cy, R);
-      grad.addColorStop(0, "rgba(245, 245, 247, 0.12)");
-      grad.addColorStop(0.6, "rgba(210, 210, 215, 0.1)");
-      grad.addColorStop(1, "rgba(245, 245, 247, 0.35)");
+      grad.addColorStop(0, "rgba(235, 234, 233, 0.08)");
+      grad.addColorStop(0.6, "rgba(72, 60, 53, 0.18)");
+      grad.addColorStop(1, "rgba(1, 0, 0, 0.45)");
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = "rgba(134, 134, 139, 0.52)";
+      ctx.strokeStyle = "#483C35";
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Wireframe latitude/meridians
-      drawGreatCircle((a) => [Math.cos(a), Math.sin(a), 0], "rgba(0, 113, 227, 0.35)", [4, 4], 1.1);
-      drawGreatCircle((a) => [Math.cos(a), 0, Math.sin(a)], "rgba(134, 134, 139, 0.3)", [3, 4], 0.9);
-      drawGreatCircle((a) => [0, Math.cos(a), Math.sin(a)], "rgba(210, 210, 215, 0.9)", [3, 4], 0.9);
+      // Wireframe equator / meridians
+      drawGreatCircle((a) => [Math.cos(a), Math.sin(a), 0], "rgba(209, 103, 31, 0.48)", [4, 4], 1.1);
+      drawGreatCircle((a) => [Math.cos(a), 0, Math.sin(a)], "rgba(149, 145, 144, 0.28)", [3, 4], 0.9);
+      drawGreatCircle((a) => [0, Math.cos(a), Math.sin(a)], "rgba(72, 60, 53, 0.85)", [3, 4], 0.9);
 
       // Axes + Cardinal labels
       const axes = [
@@ -109,19 +108,19 @@ export default function BlochSphere({ vector }) {
         [1, 0, 0, "|+⟩"], [-1, 0, 0, "|−⟩"],
         [0, 1, 0, "|+i⟩"], [0, -1, 0, "|−i⟩"],
       ];
-      ctx.font = "600 11px Inter, sans-serif";
+      ctx.font = "600 11px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      axes.forEach(([x, y, z, lbl]) => {
-        const p = project(x, y, z);
-        const lp = project(x * 1.18, y * 1.18, z * 1.18);
+      axes.forEach(([ax, ay, az, lbl]) => {
+        const p = project(ax, ay, az);
+        const lp = project(ax * 1.18, ay * 1.18, az * 1.18);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(p.px, p.py);
-         ctx.strokeStyle = "rgba(134, 134, 139, 0.35)";
+        ctx.strokeStyle = "rgba(149, 145, 144, 0.30)";
         ctx.lineWidth = 0.9;
         ctx.stroke();
-        ctx.fillStyle = z !== 0 ? "#1d1d1f" : "#6e6e73";
+        ctx.fillStyle = az !== 0 ? "#EBEAE9" : "#959190";
         ctx.fillText(lbl, lp.px, lp.py);
       });
 
@@ -130,7 +129,7 @@ export default function BlochSphere({ vector }) {
       const eq = project(c.x, c.y, 0);
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = "rgba(0, 113, 227, 0.48)";
+      ctx.strokeStyle = "rgba(209, 103, 31, 0.55)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(tip.px, tip.py);
@@ -141,7 +140,7 @@ export default function BlochSphere({ vector }) {
 
       // Statevector ray and marked tip
       ctx.save();
-      ctx.strokeStyle = "#0071e3";
+      ctx.strokeStyle = "#D1671F";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
@@ -150,9 +149,9 @@ export default function BlochSphere({ vector }) {
 
       ctx.beginPath();
       ctx.arc(tip.px, tip.py, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#0071e3";
+      ctx.fillStyle = "#D1671F";
       ctx.fill();
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = "#EBEAE9";
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
@@ -160,9 +159,10 @@ export default function BlochSphere({ vector }) {
       // Origin dot
       ctx.beginPath();
       ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#6e6e73";
+      ctx.fillStyle = "#959190";
       ctx.fill();
 
+      // Pause RAF automatically once converged (idle = zero CPU)
       const remaining = Math.abs(t.x - c.x) + Math.abs(t.y - c.y) + Math.abs(t.z - c.z);
       if (!reducedMotion && remaining > 0.002) schedule();
     };

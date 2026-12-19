@@ -105,6 +105,20 @@ def simulate(request: SimulateRequest) -> dict:
     ideal, amplitudes, bloch = ideal_probabilities(circuit, request.num_qubits)
 
     counts = None
+    if request.mode == "all":
+        noisy = noisy_probabilities(circuit, request.num_qubits, request.noise)
+        shots, counts = shots_probabilities(circuit, request.num_qubits, request.shots)
+        return {
+            "engine": "IBM Qiskit + Qiskit Aer", "mode": "all",
+            "num_qubits": request.num_qubits, "probabilities": ideal,
+            "amplitudes": amplitudes, "bloch_q0": bloch, "counts": counts,
+            "qasm": qasm2.dumps(circuit),
+            "modes": {
+                "ideal": {"probabilities": ideal, "amplitudes": amplitudes, "bloch_q0": bloch},
+                "noisy": {"probabilities": noisy},
+                "shots": {"probabilities": shots, "counts": counts},
+            },
+        }
     if request.mode == "ideal":
         probabilities = ideal
     elif request.mode == "noisy":

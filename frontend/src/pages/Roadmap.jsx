@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MODULES, competencyLabel } from "../data/curriculum.js";
+import { recomputeSkills } from "../services/skills.js";
 import { GOALS, QUESTIONS, buildRoadmap } from "../data/assessment.js";
 
 export default function Roadmap({ progress, update, goLearn }) {
@@ -11,21 +12,15 @@ export default function Roadmap({ progress, update, goLearn }) {
     .filter(Boolean);
 
   const submit = () => {
-    const skills = {};
-    QUESTIONS.forEach(([competency, , , correct], index) => {
-      skills[competency] = answers[index] === correct ? 70 : 20;
-    });
     update(
       (next) => {
-        for (const [id, value] of Object.entries(skills)) {
-          next.skills[id] = Math.max(next.skills[id] || 0, value);
-        }
         next.assessment = {
           goal,
           answers,
           score: QUESTIONS.filter((q, i) => answers[i] === q[3]).length,
           takenAt: new Date().toISOString(),
         };
+        recomputeSkills(next);
         next.roadmap = buildRoadmap(next.skills, goal);
         return next;
       },

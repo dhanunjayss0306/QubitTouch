@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ALGORITHMS, SIZES, formatSteps } from "../data/algorithms.js";
 
-export default function Race({ onEvent }) {
+export default function Race({ onEvent, progress: userProgress, update }) {
   const [algorithmId, setAlgorithmId] = useState("grover");
   const [sizeIndex, setSizeIndex] = useState(4);
   const [progress, setProgress] = useState(0);
   const [running, setRunning] = useState(false);
+  const [guess, setGuess] = useState("");
+  const [betResult, setBetResult] = useState(null);
   const frame = useRef(null);
 
   const algorithm = ALGORITHMS.find((a) => a.id === algorithmId);
@@ -21,6 +23,18 @@ export default function Race({ onEvent }) {
     setRunning(true);
     setProgress(0);
     onEvent("race", algorithm.id);
+    const actual = classicalSteps / Math.max(quantumSteps, 1);
+    const guessed = Number(guess);
+    if (guessed > 0) {
+      const won = guessed >= actual / 3 && guessed <= actual * 3;
+      setBetResult({ won, actual });
+      update?.((next) => {
+        next.raceBets = next.raceBets || { played: 0, won: 0 };
+        next.raceBets.played += 1;
+        if (won) next.raceBets.won += 1;
+        return next;
+      }, { type: "race-bet", detail: algorithm.id });
+    } else setBetResult(null);
     const started = performance.now();
     const tick = (now) => {
       const fraction = Math.min(1, (now - started) / 3000);
@@ -67,7 +81,7 @@ export default function Race({ onEvent }) {
               value={algorithmId}
               onChange={(e) => {
                 setAlgorithmId(e.target.value);
-                setProgress(0);
+                setProgress(0); setBetResult(null);
               }}
             >
               {ALGORITHMS.map((a) => (
@@ -88,11 +102,23 @@ export default function Race({ onEvent }) {
               }}
             />
           </label>
+          <label>
+            Guess the speedup (x fewer steps)
+            <input type="number" min="1" value={guess} placeholder="e.g. 100"
+              onChange={(e) => setGuess(e.target.value)} />
+          </label>
           <button className="primary" onClick={run} disabled={running}>
             {running ? "Racing..." : "Run race"}
           </button>
         </div>
 
+        {betResult ? (
+          <p className={betResult.won ? "pass" : "fail"}>
+            {betResult.won ? "Good guess. " : "Not close. "}
+            Actual speedup about {formatSteps(betResult.actual)}x.
+            {userProgress?.raceBets ? ` Bets won ${progress.raceBets.won}/${progress.raceBets.played}.` : ""}
+          </p>
+        ) : null}
         {lane(`Classical ${algorithm.classicalLabel}`, classicalSteps, "classical")}
         {lane(`Quantum ${algorithm.quantumLabel}`, quantumSteps, "")}
         <p>{algorithm.note}</p>

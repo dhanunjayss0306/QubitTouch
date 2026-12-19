@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { MODULES, competencyLabel } from "../data/curriculum.js";
+import { recomputeSkills } from "../services/skills.js";
 
 const LEVELS = ["All", "Beginner", "Intermediate", "Advanced", "Expert"];
 
@@ -29,12 +30,7 @@ export default function Learn({ progress, update }) {
         next.completedModules = has
           ? next.completedModules.filter((id) => id !== module.id)
           : [...next.completedModules, module.id];
-        const current = next.skills[module.competency] || 0;
-        next.skills[module.competency] = Math.max(
-          0,
-          Math.min(100, current + (has ? -15 : 15)),
-        );
-        return next;
+        return recomputeSkills(next);
       },
       { type: "module", detail: module.id },
     );
@@ -43,11 +39,7 @@ export default function Learn({ progress, update }) {
     update(
       (next) => {
         next.moduleScores[module.id] = score;
-        next.skills[module.competency] = Math.max(
-          next.skills[module.competency] || 0,
-          score * 20,
-        );
-        return next;
+        return recomputeSkills(next);
       },
       { type: "module-score", detail: module.id },
     );

@@ -28,7 +28,9 @@ export async function registerUser(name, email, password) {
   if (password.length < 6) {
     throw new Error("Password needs at least 6 characters.");
   }
-  const salt = Math.random().toString(36).slice(2, 10);
+  const saltBytes = new Uint8Array(16);
+  crypto.getRandomValues(saltBytes);
+  const salt = [...saltBytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   const user = {
     name: name.trim(),
     email: cleanEmail,

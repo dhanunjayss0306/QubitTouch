@@ -46,6 +46,8 @@ export const NAV_GROUPS = [
   },
 ];
 
+import { dailyStreak, totalXp } from "../../services/gamification.js";
+
 export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 export default function Sidebar({
@@ -56,6 +58,7 @@ export default function Sidebar({
   onToggleAuth,
   mobileOpen,
   onCloseMobile,
+  progress,
 }) {
   const knowledge = Math.round((completed / 24) * 100);
 
@@ -141,6 +144,11 @@ export default function Sidebar({
           <p className="muted" style={{ fontSize: "0.76rem", marginTop: 6, marginBottom: 4 }}>
             {completed} / 24 modules complete
           </p>
+          {progress ? (
+            <p className="muted" style={{ fontSize: "0.74rem", marginTop: 0, marginBottom: 8, fontFamily: "var(--font-mono)" }}>
+              {totalXp(progress)} XP · {dailyStreak(progress)} day streak
+            </p>
+          ) : null}
           <button type="button" className="sidebar-login" onClick={onToggleAuth}>
             {user ? "Account settings" : "Sign in / Profile"}
           </button>

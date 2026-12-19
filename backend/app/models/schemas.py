@@ -17,7 +17,7 @@ class Gate(BaseModel):
 class SimulateRequest(BaseModel):
     num_qubits: int = Field(default=2, ge=1, le=4)
     gates: list[Gate] = Field(default_factory=list, max_length=64)
-    mode: Literal["ideal", "noisy", "shots"] = "ideal"
+    mode: Literal["ideal", "noisy", "shots", "all"] = "ideal"
     shots: int = Field(default=1024, ge=16, le=8192)
     noise: float = Field(default=0.10, ge=0.0, le=0.5, allow_inf_nan=False)
 

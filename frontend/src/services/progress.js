@@ -9,6 +9,9 @@ export const emptyProgress = () => ({
   puzzlesSolved: [],
   challengesPassed: [],
   raceRuns: 0,
+  puzzleStars: {},
+  challengeStars: {},
+  raceBets: { played: 0, won: 0 },
   gateUsage: {},
   activity: [], // { type, detail, at } newest last, capped
   createdAt: new Date().toISOString(),

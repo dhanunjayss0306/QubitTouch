@@ -14,16 +14,10 @@ async function request(path, options = {}) {
 
 export const api = {
   health: () => request("/api/health"),
-  simulate: (numQubits, gates, mode) =>
+  simulate: (numQubits, gates, mode, shots = 1024, noise = 0.1) =>
     request("/api/simulate", {
       method: "POST",
-      body: JSON.stringify({
-        num_qubits: numQubits,
-        gates,
-        mode,
-        shots: 1024,
-        noise: 0.1,
-      }),
+      body: JSON.stringify({ num_qubits: numQubits, gates, mode, shots, noise }),
     }),
   grover: (marked) => request(`/api/algorithms/grover?marked=${marked}`),
   deutschJozsa: (kind) =>

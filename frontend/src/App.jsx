@@ -116,6 +116,7 @@ export default function App() {
           tab={tab}
           setTab={setTab}
           user={user}
+          progress={progress}
           completed={progress.completedModules.length}
           onToggleAuth={() => setShowAuth((s) => !s)}
           mobileOpen={mobileOpen}
@@ -237,7 +238,7 @@ export default function App() {
 
             {tab === "race" ? (
               <div className="page-enter">
-                <Race onEvent={logEvent} />
+                <Race onEvent={logEvent} progress={progress} update={update} />
               </div>
             ) : null}
 

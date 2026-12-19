@@ -9,7 +9,7 @@ export default function AlgorithmStudio({ marked, setMarked, algorithm, onRun })
           Grover marked state
           <select value={marked} onChange={(e) => setMarked(e.target.value)}>
             {["00", "01", "10", "11"].map((state) => (
-              <option key={state} value={state}>|{state}&gt;</option>
+              <option key={state} value={state}>|{state}⟩</option>
             ))}
           </select>
         </label>

@@ -9,8 +9,9 @@ import MultiSimulator from "../components/studio/MultiSimulator.jsx";
 import { PRESETS } from "../data/presets.js";
 import { encodeCircuit, MAX_GATES } from "../circuitUrl.js";
 
-/* Focused, spacious Circuit Studio: builder + multi-mode simulator + 3D Bloch.
-   Algorithms Lab, Challenges, and Quantum Tutor live cleanly in dedicated views. */
+/* Focused, spacious Circuit Studio: builder + single-call multi-mode simulator,
+   noise/shots sliders, step scrubber, OpenQASM export, and 3D Bloch sphere.
+   Algorithms Lab, Challenges, and Quantum Tutor live in dedicated views. */
 export default function Studio({
   numQubits,
   setNumQubits,
@@ -26,6 +27,10 @@ export default function Studio({
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
   const [shareStatus, setShareStatus] = useState("");
+  const [qasmCopied, setQasmCopied] = useState(false);
+  const [noise, setNoise] = useState(10);
+  const [shots, setShots] = useState(1024);
+  const [step, setStep] = useState(null);
   const [busy, setBusy] = useState(false);
   const requestId = useRef(0);
 
@@ -35,20 +40,18 @@ export default function Studio({
     setResults({});
     setError("");
     try {
-      const [ideal, noisy, shots] = await Promise.all([
-        api.simulate(numQubits, gates, "ideal"),
-        api.simulate(numQubits, gates, "noisy"),
-        api.simulate(numQubits, gates, "shots"),
-      ]);
+      const visible = step === null ? gates : gates.slice(0, step);
+      const body = await api.simulate(numQubits, visible, "all", shots, noise / 100);
       if (currentRequestId !== requestId.current) return;
-      setResults({ ideal, noisy, shots });
+      setResults({ ...body.modes, qasm: body.qasm });
+      setError("");
     } catch (err) {
       if (currentRequestId !== requestId.current) return;
       setError(`Simulation request failed. Check the Qiskit API connection. (${err.message})`);
     } finally {
       if (currentRequestId === requestId.current) setBusy(false);
     }
-  }, [numQubits, gates]);
+  }, [numQubits, gates, noise, shots, step]);
 
   useEffect(() => {
     const timer = setTimeout(runAll, 220);
@@ -107,6 +110,7 @@ export default function Studio({
       }
     }
     setError("");
+    setStep(null);
     setGates((current) => [...current, gate]);
     onEvent("gate", selected);
   };
@@ -238,6 +242,47 @@ export default function Studio({
           gates={gates}
           onRemove={removeGate}
         />
+
+        <div className="row" style={{ marginTop: 12, marginBottom: 0 }}>
+          <label>Noise {noise}%
+            <input type="range" min="0" max="50" value={noise} onChange={(e) => setNoise(Number(e.target.value))} />
+          </label>
+          <label>Shots {shots}
+            <input type="range" min="16" max="8192" step="16" value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+          </label>
+          <label>Step {step === null ? gates.length : step}/{gates.length}
+            <input
+              type="range"
+              min="0"
+              max={gates.length}
+              value={step === null ? gates.length : step}
+              onChange={(e) => setStep(Number(e.target.value) >= gates.length ? null : Number(e.target.value))}
+            />
+          </label>
+          <button
+            disabled={!results.qasm}
+            onClick={async () => {
+              await navigator.clipboard?.writeText(results.qasm || "").catch(() => {});
+              setQasmCopied(true);
+              setTimeout(() => setQasmCopied(false), 2000);
+            }}
+          >
+            {qasmCopied ? "QASM copied" : "Copy OpenQASM"}
+          </button>
+          <button
+            disabled={!results.qasm}
+            onClick={() => {
+              const url = URL.createObjectURL(new Blob([results.qasm], { type: "text/plain" }));
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "qubittouch.qasm";
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Export QASM
+          </button>
+        </div>
       </section>
 
       <MultiSimulator results={results} />

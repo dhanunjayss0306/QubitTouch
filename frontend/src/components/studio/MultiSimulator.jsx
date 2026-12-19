@@ -20,7 +20,7 @@ export default function MultiSimulator({ results }) {
         <h3>State vector</h3>
         {(results.ideal?.amplitudes || []).map((amp) => (
           <p className="mono" key={amp.label}>
-            |{amp.label}&gt; {amp.real.toFixed(3)}
+            |{amp.label}⟩ {amp.real.toFixed(3)}
             {amp.imag >= 0 ? " + " : " - "}
             {Math.abs(amp.imag).toFixed(3)}i
           </p>
