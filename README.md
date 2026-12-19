@@ -126,3 +126,12 @@ curl -X POST localhost:8000/api/simulate \
 React and Vite frontend (JavaScript and CSS). FastAPI backend (Python). Optional Supabase SQL schema and TypeScript Edge Function. IBM Qiskit with Qiskit Aer
 for statevector, density-matrix noise and shot sampling. Flat white,
 ink and blue interface in Inter.
+
+## Deploy on Render
+
+Blueprint: https://dashboard.render.com/blueprint/new?repo=https://github.com/dhanunjayss0306/QubitTouch
+
+Deploy Blueprint with the free plan. Leave GROQ and Supabase values
+blank for the hackathon build. Frontend: qubittouch.onrender.com,
+API health: qubittouch-api.onrender.com/api/health. Free API sleeps;
+open health two minutes before judging. Later pushes auto-redeploy.
