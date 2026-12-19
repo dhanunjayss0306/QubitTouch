@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Studio from "./Studio.jsx";
 import Auth from "./Auth.jsx";
+import Learn from "./pages/Learn.jsx";
 import { useQubitTouch } from "./store.js";
 
-const TABS = [{ id: "studio", label: "Studio" }];
+const TABS = [
+  { id: "studio", label: "Studio" },
+  { id: "learn", label: "Learn" },
+];
 
 export default function App() {
   const { user, setUser, progress, update, logEvent } = useQubitTouch();
@@ -42,6 +46,9 @@ export default function App() {
       </nav>
 
       {tab === "studio" ? <Studio onEvent={logEvent} /> : null}
+      {tab === "learn" ? (
+        <Learn progress={progress} update={update} />
+      ) : null}
 
       <footer>
         QubitTouch Studio, CH-68. Every simulation runs on IBM Qiskit and
