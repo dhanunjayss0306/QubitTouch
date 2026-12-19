@@ -151,3 +151,13 @@ footer { color: #6E6E73; font-size: 14px; margin-top: 8px; }
 .quiz legend { font-weight: 600; padding: 0 6px; }
 .quiz-option { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 8px 0; }
 .roadmap { line-height: 1.9; }
+
+.radar { width: 100%; max-width: 420px; }
+.skill-row { grid-template-columns: 180px 1fr 52px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.stat { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+.stat strong { font-size: 28px; color: #0071E3; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.badge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; opacity: 0.55; }
+.badge.earned { opacity: 1; border-color: #0071E3; }
+.badge-mark { font-size: 28px; color: #0071E3; display: block; }
