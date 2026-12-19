@@ -20,6 +20,20 @@ Every simulation runs in the backend on **IBM Qiskit** and
 - Tutor with checked offline explanations for every gate and topic.
   An optional Groq key can be added later through the environment.
 - Auto-checked challenges, verified against the Qiskit result.
+- 24-module curriculum, beginner to expert, with search, level
+  filters, confidence ratings and completion tracking.
+- Local accounts: register and log in with progress saved per user
+  in the browser. No server, no keys, guest mode included.
+- Assessment quiz, one question per competency, generating a
+  personalised roadmap across all 24 modules.
+- Skill map: radar and bars for 14 competencies, plus a progress
+  summary of modules, challenges, puzzles, races and gates.
+- Achievements: 12 badges derived from real progress.
+- Classical vs quantum race simulator for Grover, Shor,
+  Deutsch-Jozsa, Simon, HHL and QFT with animated step counters.
+- Circuit puzzles: six levels with hints, checked against Qiskit.
+- Admin panel: local analytics, activity heatmap, gate usage,
+  module completion funnel and the user table.
 
 Labels read q0 first: |10> means q0 is 1 and q1 is 0.
 
