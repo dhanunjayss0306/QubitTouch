@@ -1,58 +1,85 @@
-/* Base: reset, type, form controls. Flat white/ink/blue, Inter. */
+/* Base: dark glass theme tokens, type, form controls.
+   Look recreated from the quantumai reference: deep navy glass,
+   blue to violet gradient accents, Inter + JetBrains Mono. */
+:root {
+  --bg-primary: #070b1a;
+  --bg-secondary: rgba(15, 23, 42, 0.72);
+  --bg-card: rgba(30, 41, 82, 0.42);
+  --bg-glass: rgba(148, 163, 255, 0.08);
+  --border-glass: rgba(148, 163, 255, 0.22);
+  --text-primary: #f1f5ff;
+  --text-secondary: #c3cdf5;
+  --text-muted: #8b96c4;
+  --accent: #3b82f6;
+  --accent-light: #60a5fa;
+  --violet: #7c3aed;
+  --success: #34d399;
+  --danger: #f87171;
+  --gradient-1: linear-gradient(135deg, #2563eb, #3b82f6);
+  --gradient-2: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  --gradient-3: linear-gradient(135deg, #059669, #10b981);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-glow: 0 0 24px rgba(59, 130, 246, 0.35);
+  --font-main: "Inter", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sidebar-width: 260px;
+}
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #FFFFFF;
-  color: #1D1D1F;
-  font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  background:
+    radial-gradient(ellipse at 25% 10%, rgba(37, 99, 235, 0.28), transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(124, 58, 237, 0.22), transparent 55%),
+    linear-gradient(rgba(148, 163, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 255, 0.05) 1px, transparent 1px),
+    var(--bg-primary);
+  background-size: auto, auto, 24px 24px, 24px 24px, auto;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: -0.02em; }
-
+h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.02em; }
 h2 { font-size: 22px; margin: 0 0 12px; }
-
 h3 { font-size: 16px; margin: 16px 0 8px; }
+p { line-height: 1.55; color: var(--text-secondary); }
+.muted { color: var(--text-muted); }
+.mono { font-family: var(--font-mono); margin: 4px 0; color: #93c5fd; }
 
-p { line-height: 1.55; }
-
-.muted { color: #6E6E73; }
-
-.mono { font-family: ui-monospace, Consolas, monospace; margin: 4px 0; }
-
-label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
 
 select, input {
   font: inherit;
   padding: 9px 10px;
-  border: 1px solid #D2D2D7;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #1D1D1F;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: rgba(7, 11, 26, 0.65);
+  color: var(--text-primary);
 }
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 button {
   font: inherit;
   font-weight: 600;
   padding: 9px 14px;
-  border: 1px solid #D2D2D7;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #1D1D1F;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  color: var(--text-primary);
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-
-button:hover { border-color: #0071E3; color: #0071E3; }
-
-button.primary { background: #0071E3; border-color: #0071E3; color: #FFFFFF; }
-
-button.primary:hover { color: #FFFFFF; }
+button:hover { border-color: var(--accent-light); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
+button.primary { background: var(--gradient-2); border-color: transparent; color: #fff; }
+button.primary:hover { color: #fff; }
 
 table { border-collapse: collapse; width: 100%; }
-
-th, td { text-align: left; padding: 10px; border-bottom: 1px solid #D2D2D7; }
-
-tr.highlight td { background: #F5F5F7; font-weight: 600; }
-
-input[type="range"] { accent-color: #0071E3; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border-glass); color: var(--text-secondary); }
+th { color: var(--text-primary); font-family: var(--font-mono); font-size: 13px; }
+tr.highlight td { background: rgba(59, 130, 246, 0.14); font-weight: 600; color: var(--text-primary); }
+input[type="range"] { accent-color: var(--accent); }
