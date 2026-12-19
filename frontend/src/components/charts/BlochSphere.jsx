@@ -12,7 +12,7 @@ export default function BlochSphere({ vector }) {
     const radius = size / 2 - 24;
     ctx.clearRect(0, 0, size, size);
 
-    ctx.strokeStyle = ""rgba(148,163,255,0.45)"";
+    ctx.strokeStyle = "rgba(148,163,255,0.45)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(centre, centre, radius, 0, Math.PI * 2);
