@@ -7,6 +7,7 @@ import Skills from "./pages/Skills.jsx";
 import Achievements from "./pages/Achievements.jsx";
 import Race from "./pages/Race.jsx";
 import Puzzles from "./pages/Puzzles.jsx";
+import Admin from "./pages/Admin.jsx";
 import { useQubitTouch } from "./store.js";
 
 const TABS = [
@@ -17,6 +18,7 @@ const TABS = [
   { id: "achievements", label: "Achievements" },
   { id: "race", label: "Race" },
   { id: "puzzles", label: "Puzzles" },
+  { id: "admin", label: "Admin" },
 ];
 
 export default function App() {
@@ -67,6 +69,7 @@ export default function App() {
       {tab === "puzzles" ? (
         <Puzzles progress={progress} update={update} />
       ) : null}
+      {tab === "admin" ? <Admin user={user} /> : null}
       {tab === "roadmap" ? (
         <Roadmap
           progress={progress}

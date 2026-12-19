@@ -170,3 +170,6 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid #D2D2D7; }
 tr.highlight td { background: #F5F5F7; font-weight: 600; }
 input[type="range"] { accent-color: #0071E3; }
+
+.heatmap { display: grid; grid-template-columns: repeat(28, 1fr); gap: 4px; max-width: 720px; }
+.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid #D2D2D7; }
