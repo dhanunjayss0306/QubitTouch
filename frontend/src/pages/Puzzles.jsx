@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../services/api.js";
 import ProbabilityBars from "../components/charts/ProbabilityBars.jsx";
 import { PUZZLES, PUZZLE_GATES } from "../data/puzzles.js";
+import { recomputeSkills } from "../services/skills.js";
 
 export default function Puzzles({ progress, update }) {
   const [activeId, setActiveId] = useState(PUZZLES[0].id);
@@ -53,8 +54,7 @@ export default function Puzzles({ progress, update }) {
         update(
           (next) => {
             next.puzzlesSolved.push(puzzle.id);
-            next.skills.gates = Math.min(100, (next.skills.gates || 0) + 8);
-            return next;
+            return recomputeSkills(next);
           },
           { type: "puzzle", detail: puzzle.id },
         );
