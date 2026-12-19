@@ -1,0 +1,57 @@
+/* Pages: learn, roadmap, skills, badges, race, admin, auth. */
+
+.status {
+  border: 1px solid #D2D2D7;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-card { display: grid; gap: 12px; max-width: 520px; }
+
+.auth-bar { align-items: center; }
+
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+.module { margin-bottom: 0; }
+
+.module ul { line-height: 1.7; padding-left: 20px; }
+
+.tag { display: inline-block; border: 1px solid #0071E3; color: #0071E3; border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 600; }
+
+.quiz { border: 1px solid #D2D2D7; border-radius: 12px; margin: 14px 0; padding: 14px 16px; }
+
+.quiz legend { font-weight: 600; padding: 0 6px; }
+
+.quiz-option { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 8px 0; }
+
+.roadmap { line-height: 1.9; }
+
+.radar { width: 100%; max-width: 420px; }
+
+.skill-row { grid-template-columns: 180px 1fr 52px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+
+.stat { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+
+.stat strong { font-size: 28px; color: #0071E3; }
+
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+.badge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; opacity: 0.55; }
+
+.badge.earned { opacity: 1; border-color: #0071E3; }
+
+.badge-mark { font-size: 28px; color: #0071E3; display: block; }
+
+.race-lane { margin: 18px 0; }
+
+.race-track { height: 26px; }
+
+.table-wrap { overflow-x: auto; }
+
+.heatmap { display: grid; grid-template-columns: repeat(28, 1fr); gap: 4px; max-width: 720px; }
+
+.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid #D2D2D7; }

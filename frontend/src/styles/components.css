@@ -1,0 +1,62 @@
+/* Components: gate palette, circuit grid, bars, Bloch, challenges. */
+
+.palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+
+.gate { min-width: 52px; }
+
+.gate.selected { background: #0071E3; border-color: #0071E3; color: #FFFFFF; }
+
+.circuit { display: grid; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+
+.wire { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+
+.wire-label { font-weight: 700; width: 28px; }
+
+.cell {
+  width: 52px;
+  height: 40px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  border-top: 2px solid #D2D2D7;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cell.filled { border: 2px solid #0071E3; border-radius: 8px; color: #0071E3; }
+
+.bars { margin-bottom: 8px; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 64px;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.bar-label { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+
+.bar-track { height: 16px; background: #F5F5F7; border-radius: 4px; }
+
+.bar-fill { height: 100%; background: #0071E3; border-radius: 4px; transition: width 0.25s ease; }
+
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+.bloch { text-align: left; }
+
+.bloch canvas { max-width: 100%; }
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.challenge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; }
+
+.pass { color: #137333; font-weight: 600; }
+
+.fail { color: #B3261E; font-weight: 600; }
+
+.bar-fill.classical { background: #6E6E73; }
