@@ -1,0 +1,87 @@
+# QubitTouch Studio
+
+AI-based interactive quantum algorithm learning and multi-simulator
+studio, built for CH-68.
+
+Build circuits. Compare simulators. Learn quantum by touch.
+
+Every simulation runs in the backend on **IBM Qiskit** and
+**Qiskit Aer**. The browser never simulates a circuit itself.
+
+## What it does
+
+- Circuit builder for 1 to 4 qubits: H, X, Y, Z, S, T, Rx, Ry, Rz,
+  CNOT, CZ, SWAP, with presets, undo, clear and a shareable link.
+- Multi-simulator studio: the same circuit on Qiskit Aer three ways,
+  ideal statevector, noisy depolarising model, and 1024 sampled shots.
+- Bloch sphere for q0 and the full state vector, updated per gate.
+- Algorithm studio: Grover search for any marked 2-qubit state and
+  Deutsch-Jozsa constant versus balanced, gates loaded into the builder.
+- Tutor with checked offline explanations for every gate and topic.
+  An optional Groq key can be added later through the environment.
+- Auto-checked challenges, verified against the Qiskit result.
+
+Labels read q0 first: |10> means q0 is 1 and q1 is 0.
+
+## Run it
+
+Backend, terminal 1:
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Frontend, terminal 2:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The Vite dev server proxies `/api` to the
+backend on port 8000.
+
+## Test it
+
+```bash
+cd backend
+python -m pytest -q
+```
+
+Checks include the Bell state at 50% |00> and 50% |11>, Grover finding
+every marked state, Deutsch-Jozsa balanced and constant, noisy and
+shots modes, tutor text, and challenge checking.
+
+## API
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/health` | Service and Qiskit version |
+| `POST /api/simulate` | Ideal, noisy or shots simulation |
+| `GET /api/algorithms/bell` | Bell state preset result |
+| `GET /api/algorithms/grover?marked=11` | Grover search |
+| `GET /api/algorithms/deutsch-jozsa?kind=balanced` | Deutsch-Jozsa |
+| `GET /api/presets` | Starter circuits |
+| `POST /api/tutor` | Gate and topic explanations |
+| `GET /api/challenges` | Challenge list |
+| `POST /api/challenges/check` | Auto-check a circuit |
+
+Example:
+
+```bash
+curl -X POST localhost:8000/api/simulate \
+  -H "Content-Type: application/json" \
+  -d '{"num_qubits":2,"gates":[{"name":"H","target":0},
+       {"name":"CNOT","control":0,"target":1}],"mode":"ideal"}'
+```
+
+## Stack
+
+React and Vite frontend. FastAPI backend. IBM Qiskit with Qiskit Aer
+for statevector, density-matrix noise and shot sampling. Flat white,
+ink and blue interface in Inter.
