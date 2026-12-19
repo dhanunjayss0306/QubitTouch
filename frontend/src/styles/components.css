@@ -1,70 +1,40 @@
-/* Components: gate palette, circuit grid, bars, Bloch, challenges. */
-
+/* Components: gate palette, circuit grid, bars, Bloch, challenges.
+   Same structure and output as the reference, flat shapes only. */
 .palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-
-.gate { min-width: 52px; }
-
-.gate.selected { background: var(--gradient-2); border-color: transparent; color: #fff; box-shadow: var(--shadow-glow); }
-
-.circuit { display: grid; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
-
+.gate { min-width: 56px; font-weight: 700; }
+.gate.selected { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.gate.selected:hover { background: var(--accent-hover); color: #FFFFFF; }
+.circuit {
+  display: grid; gap: 10px; overflow-x: auto; padding: 16px;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md);
+  scroll-behavior: smooth;
+}
 .wire { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-
-.wire-label { font-weight: 700; width: 28px; }
-
+.wire-label { font-weight: 700; width: 28px; flex: 0 0 28px; color: var(--text-primary); }
 .cell {
-  width: 52px;
-  height: 40px;
-  flex: 0 0 52px;
-  display: grid;
-  place-items: center;
-  border-top: 2px solid var(--border-glass);
-  font-weight: 700;
-  font-size: 14px;
+  width: 52px; height: 40px; flex: 0 0 52px;
+  display: grid; place-items: center;
+  border-top: 2px solid var(--border);
+  font-weight: 700; font-size: 14px; color: var(--text-primary); background: #FFFFFF;
 }
-
-.cell.filled { border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); }
-
+button.cell { min-height: 40px; padding: 0; border-right: 0; border-bottom: 0; border-left: 0; border-radius: 0; }
+button.cell:hover { background: var(--accent-soft); color: var(--accent); }
+.cell.filled { border: 2px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent); color: #FFFFFF; }
+button.cell.filled:hover { background: var(--accent-hover); color: #FFFFFF; }
 .bars { margin-bottom: 8px; }
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 52px 1fr 64px;
-  gap: 10px;
-  align-items: center;
-  margin: 6px 0;
-}
-
-.bar-label { font-family: var(--font-mono); font-weight: 600; }
-
-.bar-track { height: 16px; background: rgba(148,163,255,0.14); border-radius: 4px; }
-
-.bar-fill { height: 100%; background: var(--gradient-1); border-radius: 4px; transition: width 0.25s ease; }
-
-.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
-
-.bloch { text-align: left; }
-
-.bloch canvas { max-width: 100%; }
-
-.challenge-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.challenge { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; }
-
-.pass { color: var(--success); font-weight: 600; }
-
-.fail { color: var(--danger); font-weight: 600; }
-
+.bar-row { display: grid; grid-template-columns: 52px 1fr 64px; gap: 10px; align-items: center; margin: 6px 0; }
+.bar-label { font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.bar-track { height: 16px; background: var(--bg-muted); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 .bar-fill.classical { background: var(--text-muted); }
-
-/* Circuit canvas and gate cells, quantumai builder feel. */
-.circuit { background: rgba(7, 11, 26, 0.55); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 16px; }
-.cell.filled { background: var(--gradient-2); color: #fff; border-color: transparent; box-shadow: var(--shadow-glow); font-family: var(--font-mono); }
-.wire-label { font-family: var(--font-mono); color: #93c5fd; }
-.gate { font-family: var(--font-mono); min-width: 56px; }
-.challenge { background: var(--bg-glass); backdrop-filter: blur(10px); }
-.bloch canvas { background: radial-gradient(circle, rgba(37,99,235,0.16), transparent 70%); border-radius: 50%; }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.bloch { text-align: left; }
+.bloch canvas { max-width: 100%; height: auto; background: #FFFFFF; }
+.challenge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.challenge { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: #FFFFFF; }
+.pass { color: var(--success); font-weight: 600; }
+.fail { color: var(--danger); font-weight: 600; }
+@media (max-width: 520px) {
+  .bar-row { grid-template-columns: 44px 1fr 56px; gap: 8px; }
+  .circuit { padding: 12px; }
+}
