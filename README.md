@@ -37,6 +37,33 @@ Every simulation runs in the backend on **IBM Qiskit** and
 
 Labels read q0 first: |10> means q0 is 1 and q1 is 0.
 
+## Repository structure
+
+```text
+QubitTouch/
+  frontend/            React + Vite app
+    public/            favicon, manifest, robots
+    src/
+      components/      layout, studio, charts, tutor pieces
+      pages/           Studio, Learn, Roadmap, Skills, Race, ...
+      data/            curriculum, algorithms, puzzles, badges
+      services/        api client, auth, progress, storage
+      hooks/           useQubitTouch session + progress hook
+      styles/          base, layout, components, pages CSS
+  backend/             FastAPI + IBM Qiskit
+    app/
+      core/            settings from environment
+      models/          request schemas
+      routers/         health, simulate, algorithms, tutor, challenges
+      services/        Qiskit simulator, algorithms, tutor, challenges
+    tests/             Bell, Grover, Deutsch-Jozsa, modes
+  supabase/            optional cloud schema + ai-tutor function
+  docs/                architecture and API notes
+  render.yaml          Render blueprint (API + static frontend)
+  Dockerfile           backend image
+```
+
+
 ## Run it
 
 Backend, terminal 1:
@@ -96,6 +123,6 @@ curl -X POST localhost:8000/api/simulate \
 
 ## Stack
 
-React and Vite frontend. FastAPI backend. IBM Qiskit with Qiskit Aer
+React and Vite frontend (JavaScript and CSS). FastAPI backend (Python). Optional Supabase SQL schema and TypeScript Edge Function. IBM Qiskit with Qiskit Aer
 for statevector, density-matrix noise and shot sampling. Flat white,
 ink and blue interface in Inter.
