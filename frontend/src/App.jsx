@@ -39,6 +39,7 @@ export default function App() {
   return (
     <div className="app-layout">
       <Sidebar
+        progress={progress}
         tab={tab}
         setTab={setTab}
         user={user}
@@ -47,11 +48,11 @@ export default function App() {
       />
       <main className="main-content">
       {showAuth ? <AuthPanel user={user} setUser={setUser} /> : null}
-      {tab === "studio" ? <Studio onEvent={logEvent} /> : null}
+      {tab === "studio" ? <Studio onEvent={logEvent} progress={progress} update={update} /> : null}
       {tab === "learn" ? <Learn progress={progress} update={update} /> : null}
       {tab === "skills" ? <Skills progress={progress} /> : null}
       {tab === "achievements" ? <Achievements progress={progress} /> : null}
-      {tab === "race" ? <Race onEvent={logEvent} /> : null}
+      {tab === "race" ? <Race onEvent={logEvent} progress={progress} update={update} /> : null}
       {tab === "puzzles" ? (
         <Puzzles progress={progress} update={update} />
       ) : null}

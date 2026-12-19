@@ -11,7 +11,7 @@ import ChallengeGrid from "../components/studio/ChallengeGrid.jsx";
 import TutorPanel from "../components/tutor/TutorPanel.jsx";
 import { PRESETS, gatesFromUrl } from "../data/presets.js";
 
-export default function Studio({ onEvent = () => {} }) {
+export default function Studio({ onEvent = () => {}, progress, update }) {
   const [numQubits, setNumQubits] = useState(2);
   const [gates, setGates] = useState(gatesFromUrl);
   const [selected, setSelected] = useState("H");
@@ -30,6 +30,10 @@ export default function Studio({ onEvent = () => {} }) {
   const [challenges, setChallenges] = useState([]);
   const [challengeResult, setChallengeResult] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [qasmCopied, setQasmCopied] = useState(false);
+  const [noise, setNoise] = useState(10);
+  const [shots, setShots] = useState(1024);
+  const [step, setStep] = useState(null);
 
   useEffect(() => {
     setTarget((v) => Math.min(Number(v), numQubits - 1));
@@ -46,19 +50,16 @@ export default function Studio({ onEvent = () => {} }) {
 
   const runAll = useCallback(async () => {
     try {
-      const [ideal, noisy, shots] = await Promise.all([
-        api.simulate(numQubits, gates, "ideal"),
-        api.simulate(numQubits, gates, "noisy"),
-        api.simulate(numQubits, gates, "shots"),
-      ]);
-      setResults({ ideal, noisy, shots });
+      const visible = step === null ? gates : gates.slice(0, step);
+      const body = await api.simulate(numQubits, visible, "all", shots, noise / 100);
+      setResults({ ...body.modes, qasm: body.qasm });
       setError("");
     } catch (err) {
       setError(
         `Backend not reachable. Start it on port 8000, then add a gate. (${err.message})`,
       );
     }
-  }, [numQubits, gates]);
+  }, [numQubits, gates, noise, shots, step]);
 
   useEffect(() => {
     const timer = setTimeout(runAll, 250);
@@ -87,6 +88,7 @@ export default function Studio({ onEvent = () => {} }) {
     if (ROTATION_GATES.includes(selected)) {
       gate.angle = (Number(angle) * Math.PI) / 180;
     }
+    setStep(null);
     setGates((current) => [...current, gate]);
     onEvent("gate", selected);
   };
@@ -113,6 +115,7 @@ export default function Studio({ onEvent = () => {} }) {
           ? await api.grover(marked)
           : await api.deutschJozsa(kind);
       setAlgorithm(body);
+      onEvent("algorithm", kind);
       setNumQubits(2);
       setGates(body.gates);
     } catch (err) {
@@ -123,8 +126,18 @@ export default function Studio({ onEvent = () => {} }) {
   const checkChallenge = async (challenge) => {
     try {
       const result = await api.checkChallenge(challenge.id, numQubits, gates);
-      setChallengeResult(result);
-      if (result.passed) onEvent("challenge", challenge.id);
+      const stars = result.passed
+        ? gates.length <= result.optimal_gates ? 3 : gates.length <= result.optimal_gates + 2 ? 2 : 1
+        : 0;
+      setChallengeResult({ ...result, stars });
+      if (result.passed) {
+        onEvent("challenge", challenge.id);
+        update?.((next) => {
+          next.challengeStars = next.challengeStars || {};
+          next.challengeStars[challenge.id] = Math.max(next.challengeStars[challenge.id] || 0, stars);
+          return next;
+        });
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -220,6 +233,27 @@ export default function Studio({ onEvent = () => {} }) {
         <GatePalette selected={selected} onSelect={explainGate} />
 
         <CircuitGrid qubitOptions={qubitOptions} gates={gates} />
+        <div className="row">
+          <label>Noise {noise}%
+            <input type="range" min="0" max="50" value={noise} onChange={(e) => setNoise(Number(e.target.value))} />
+          </label>
+          <label>Shots {shots}
+            <input type="range" min="16" max="8192" step="16" value={shots} onChange={(e) => setShots(Number(e.target.value))} />
+          </label>
+          <label>Step {step === null ? gates.length : step}/{gates.length}
+            <input type="range" min="0" max={gates.length} value={step === null ? gates.length : step}
+              onChange={(e) => setStep(Number(e.target.value) >= gates.length ? null : Number(e.target.value))} />
+          </label>
+          <button disabled={!results.qasm} onClick={async () => {
+            await navigator.clipboard.writeText(results.qasm || "").catch(() => {});
+            setQasmCopied(true); setTimeout(() => setQasmCopied(false), 2000);
+          }}>{qasmCopied ? "QASM copied" : "Copy OpenQASM"}</button>
+          <button disabled={!results.qasm} onClick={() => {
+            const url = URL.createObjectURL(new Blob([results.qasm], { type: "text/plain" }));
+            const a = document.createElement("a"); a.href = url; a.download = "qubittouch.qasm"; a.click();
+            URL.revokeObjectURL(url);
+          }}>Export QASM</button>
+        </div>
       </section>
 
       <MultiSimulator results={results} />
@@ -240,6 +274,7 @@ export default function Studio({ onEvent = () => {} }) {
       </section>
 
       <ChallengeGrid
+        stars={progress?.challengeStars || {}}
         challenges={challenges}
         result={challengeResult}
         onCheck={checkChallenge}
