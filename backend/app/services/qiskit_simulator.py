@@ -115,7 +115,7 @@ def simulate(request: SimulateRequest) -> dict:
         )
 
     return {
-        "engine": "IBM Qiskit + Qiskit Aer",
+        "engine": "Qiskit Statevector" if request.mode == "ideal" else "Qiskit Aer",
         "mode": request.mode,
         "num_qubits": request.num_qubits,
         "probabilities": probabilities,

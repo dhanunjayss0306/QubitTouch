@@ -1,9 +1,11 @@
 export default function Footer() {
   return (
     <footer>
-      QubitTouch Studio, CH-68. Every simulation runs on IBM Qiskit and
-      Qiskit Aer in the backend. Accounts and progress stay in this
-      browser.
+      <span>
+        QubitTouch Studio · CH-68. Exact results use Qiskit Statevector; noisy
+        and sampled runs use Qiskit Aer.
+      </span>
+      <span>Demo profiles and progress stay in this browser.</span>
     </footer>
   );
 }

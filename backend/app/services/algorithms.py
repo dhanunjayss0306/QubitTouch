@@ -8,7 +8,7 @@ def _result(name: str, circuit: QuantumCircuit, gates: list[dict], note: str) ->
     probabilities, amplitudes, bloch = ideal_probabilities(circuit, circuit.num_qubits)
     return {
         "algorithm": name,
-        "engine": "IBM Qiskit + Qiskit Aer",
+        "engine": "Qiskit Statevector",
         "gates": gates,
         "probabilities": probabilities,
         "amplitudes": amplitudes,

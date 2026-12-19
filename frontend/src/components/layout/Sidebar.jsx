@@ -1,57 +1,151 @@
-const NAV = [
-  { id: "studio", icon: "CB", label: "Circuit Builder" },
-  { id: "learn", icon: "24", label: "Modules" },
-  { id: "roadmap", icon: "RM", label: "My Roadmap" },
-  { id: "skills", icon: "SK", label: "Skill Map" },
-  { id: "achievements", icon: "AC", label: "Achievements" },
-  { id: "race", icon: "QR", label: "Quantum Race" },
-  { id: "puzzles", icon: "PZ", label: "Circuit Puzzles" },
-  { id: "admin", icon: "AD", label: "Admin" },
+import {
+  IconAtom,
+  IconAward,
+  IconBook,
+  IconCircuit,
+  IconCpu,
+  IconHome,
+  IconPuzzle,
+  IconRadar,
+  IconRoute,
+  IconSettings,
+  IconTarget,
+  IconZap,
+} from "../ui/Icons.jsx";
+
+export const NAV_GROUPS = [
+  {
+    label: "Workspace",
+    items: [
+      { id: "home", Icon: IconHome, label: "Overview" },
+      { id: "studio", Icon: IconCircuit, label: "Circuit Studio" },
+      { id: "algorithms", Icon: IconCpu, label: "Algorithms Lab" },
+      { id: "challenges", Icon: IconTarget, label: "Challenges" },
+    ],
+  },
+  {
+    label: "Interactive Labs",
+    items: [
+      { id: "puzzles", Icon: IconPuzzle, label: "Circuit Puzzles", badge: "6" },
+      { id: "race", Icon: IconZap, label: "Quantum Race", badge: "6" },
+      { id: "projects", Icon: IconTarget, label: "Projects", badge: "6" },
+    ],
+  },
+  {
+    label: "Learning Path",
+    items: [
+      { id: "learn", Icon: IconBook, label: "Curriculum", badge: "24" },
+      { id: "roadmap", Icon: IconRoute, label: "My Roadmap" },
+      { id: "skills", Icon: IconRadar, label: "Skill Map" },
+      { id: "achievements", Icon: IconAward, label: "Achievements", badge: "12" },
+    ],
+  },
+  {
+    label: "System",
+    items: [{ id: "admin", Icon: IconSettings, label: "Admin Analytics", adminOnly: true }],
+  },
 ];
 
-export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) {
+export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+export default function Sidebar({
+  tab,
+  setTab,
+  user,
+  completed,
+  onToggleAuth,
+  mobileOpen,
+  onCloseMobile,
+}) {
   const knowledge = Math.round((completed / 24) * 100);
+
+  const pick = (id) => {
+    setTab(id);
+    onCloseMobile?.();
+  };
+
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">
-        <span className="logo-mark" aria-hidden="true">Q</span> QubitTouch
-      </div>
-      <p className="sidebar-tag">Build circuits. Compare simulators. Learn quantum by touch.</p>
-
-      <div className="sidebar-profile">
-        <div className="sidebar-avatar">
-          {(user?.name || "G").slice(0, 1).toUpperCase()}
-        </div>
-        <div>
-          <div className="sidebar-user-name">{user ? user.name : "Guest learner"}</div>
-          <div className="sidebar-user-role">{user?.role || "student"}</div>
-        </div>
-      </div>
-
-      <nav className="sidebar-nav" aria-label="QubitTouch sections">
-        {NAV.map((item) => (
-          <button
-            key={item.id}
-            className={tab === item.id ? "sidebar-link active" : "sidebar-link"}
-            onClick={() => setTab(item.id)}
-          >
-            <span className="icon" aria-hidden="true">{item.icon}</span>
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </nav>
-
-      <div className="sidebar-foot">
-        <div className="muted">Knowledge score</div>
-        <div className="knowledge">{knowledge}%</div>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: `${knowledge}%` }} />
-        </div>
-        <p className="muted">{completed}/24 modules done</p>
-        <button className="sidebar-login" onClick={onToggleAuth}>
-          {user ? user.name : "Log in"}
+    <>
+      <button
+        type="button"
+        className={mobileOpen ? "sidebar-backdrop open" : "sidebar-backdrop"}
+        onClick={onCloseMobile}
+        aria-label="Close navigation menu"
+      />
+      <aside className={mobileOpen ? "sidebar open" : "sidebar"}>
+        <button
+          type="button"
+          className="sidebar-brand"
+          onClick={() => pick("home")}
+          aria-label="Go to QubitTouch overview"
+        >
+          <span className="brand-orb">
+            <IconAtom width={20} height={20} />
+          </span>
+          <span className="sidebar-logo">QubitTouch</span>
         </button>
-      </div>
-    </aside>
+        <p className="sidebar-tag">
+          Build circuits. Compare simulators. Learn quantum by touch.
+        </p>
+
+        <div className="sidebar-profile">
+          <div className="sidebar-avatar">
+            {(user?.name || "G").slice(0, 1).toUpperCase()}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="sidebar-user-name">
+              {user ? user.name : "Guest learner"}
+            </div>
+            <div className="sidebar-user-role">
+              {user?.role || "local demo"}
+            </div>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav" aria-label="QubitTouch sections">
+          {NAV_GROUPS.map((group) => {
+            const visible = group.items.filter(
+              (item) => !item.adminOnly || user?.role === "admin",
+            );
+            if (!visible.length) return null;
+            return (
+              <div key={group.label}>
+                <div className="nav-section-label">{group.label}</div>
+                {visible.map(({ id, Icon, label, badge }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={tab === id ? "sidebar-link active" : "sidebar-link"}
+                    onClick={() => pick(id)}
+                  >
+                    <span className="icon">
+                      <Icon />
+                    </span>
+                    <span>{label}</span>
+                    {badge ? <span className="nav-pill-count">{badge}</span> : null}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-foot">
+          <div className="knowledge-row">
+            <span className="muted" style={{ fontSize: "0.78rem" }}>Knowledge score</span>
+            <span className="knowledge">{knowledge}%</span>
+          </div>
+          <div className="progress-bar">
+            <div className="progress-fill" style={{ width: `${knowledge}%` }} />
+          </div>
+          <p className="muted" style={{ fontSize: "0.76rem", marginTop: 6, marginBottom: 4 }}>
+            {completed} / 24 modules complete
+          </p>
+          <button type="button" className="sidebar-login" onClick={onToggleAuth}>
+            {user ? "Account settings" : "Sign in / Profile"}
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

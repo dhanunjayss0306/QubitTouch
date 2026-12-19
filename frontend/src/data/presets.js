@@ -7,11 +7,13 @@ export const PRESETS = {
   "Bit flip": [{ name: "X", target: 0 }],
 };
 
-export function gatesFromUrl() {
+import { decodeCircuit } from "../circuitUrl.js";
+
+export function circuitFromUrl() {
   try {
     const raw = new URLSearchParams(window.location.search).get("circuit");
-    return raw ? JSON.parse(atob(raw)) : PRESETS.Bell;
+    return (raw && decodeCircuit(raw)) || { numQubits: 2, gates: PRESETS.Bell };
   } catch {
-    return PRESETS.Bell;
+    return { numQubits: 2, gates: PRESETS.Bell };
   }
 }

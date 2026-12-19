@@ -86,3 +86,29 @@ def test_invalid_gate_rejected():
         json={"num_qubits": 2, "gates": [{"name": "CNOT", "target": 1}]},
     )
     assert response.status_code == 422
+
+
+def test_non_finite_angles_noise_and_long_tutor_questions_rejected():
+    angle = client.post(
+        "/api/simulate",
+        json={
+            "num_qubits": 1,
+            "gates": [{"name": "RX", "target": 0, "angle": float("nan")}],
+        },
+    )
+    noise = client.post(
+        "/api/simulate",
+        json={"num_qubits": 1, "mode": "noisy", "noise": float("inf")},
+    )
+    tutor = client.post("/api/tutor", json={"question": "q" * 1001})
+    assert angle.status_code == 422
+    assert noise.status_code == 422
+    assert tutor.status_code == 422
+
+
+def test_challenge_requires_its_declared_qubit_count():
+    response = client.post(
+        "/api/challenges/check",
+        json={"challenge_id": "bell-state", "num_qubits": 3, "gates": BELL},
+    )
+    assert response.status_code == 422

@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 GateName = Literal["H", "X", "Y", "Z", "S", "T", "RX", "RY", "RZ", "CNOT", "CZ", "SWAP"]
 TWO_QUBIT = {"CNOT", "CZ", "SWAP"}
@@ -11,7 +11,7 @@ class Gate(BaseModel):
     name: GateName
     target: int = Field(ge=0, le=3)
     control: Optional[int] = Field(default=None, ge=0, le=3)
-    angle: Optional[float] = None  # radians, rotation gates only
+    angle: Optional[float] = Field(default=None, allow_inf_nan=False)  # radians
 
 
 class SimulateRequest(BaseModel):
@@ -19,12 +19,7 @@ class SimulateRequest(BaseModel):
     gates: list[Gate] = Field(default_factory=list, max_length=64)
     mode: Literal["ideal", "noisy", "shots"] = "ideal"
     shots: int = Field(default=1024, ge=16, le=8192)
-    noise: float = Field(default=0.10, ge=0.0, le=0.5)
-
-    @field_validator("gates")
-    @classmethod
-    def check_gates(cls, gates: list[Gate]) -> list[Gate]:
-        return gates
+    noise: float = Field(default=0.10, ge=0.0, le=0.5, allow_inf_nan=False)
 
     def validate_against_qubits(self) -> None:
         for gate in self.gates:
@@ -42,11 +37,11 @@ class SimulateRequest(BaseModel):
 
 
 class TutorRequest(BaseModel):
-    gate: Optional[str] = None
-    question: Optional[str] = None
+    gate: Optional[str] = Field(default=None, max_length=16)
+    question: Optional[str] = Field(default=None, max_length=1000)
 
 
 class ChallengeCheckRequest(BaseModel):
-    challenge_id: str
+    challenge_id: str = Field(min_length=1, max_length=64)
     num_qubits: int = Field(default=2, ge=1, le=4)
     gates: list[Gate] = Field(default_factory=list, max_length=64)

@@ -7,8 +7,9 @@ export default function MultiSimulator({ results }) {
       <div className="card">
         <h2>Multi-simulator studio</h2>
         <p className="muted">
-          Same circuit, three Qiskit Aer runs. Ideal is exact, noisy adds
-          10% depolarising error, shots samples 1024 measurements.
+          Same circuit, three simulation modes. Ideal uses an exact Qiskit
+          statevector; noisy adds 10% depolarising error; shots samples
+          1024 measurements with Qiskit Aer.
         </p>
         <ProbabilityBars title="Ideal statevector" probabilities={results.ideal?.probabilities} />
         <ProbabilityBars title="Noisy hardware model" probabilities={results.noisy?.probabilities} />

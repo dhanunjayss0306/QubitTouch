@@ -9,6 +9,6 @@ def health() -> dict:
     return {
         "status": "ok",
         "service": "QubitTouch Studio",
-        "engine": "IBM Qiskit + Qiskit Aer",
+        "engine": "Qiskit Statevector + Qiskit Aer",
         "qiskit_version": qiskit.__version__,
     }

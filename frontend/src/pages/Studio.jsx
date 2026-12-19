@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import GatePalette, {
   ROTATION_GATES,
@@ -6,73 +6,93 @@ import GatePalette, {
 } from "../components/studio/GatePalette.jsx";
 import CircuitGrid from "../components/studio/CircuitGrid.jsx";
 import MultiSimulator from "../components/studio/MultiSimulator.jsx";
-import AlgorithmStudio from "../components/studio/AlgorithmStudio.jsx";
-import ChallengeGrid from "../components/studio/ChallengeGrid.jsx";
-import TutorPanel from "../components/tutor/TutorPanel.jsx";
-import { PRESETS, gatesFromUrl } from "../data/presets.js";
+import { PRESETS } from "../data/presets.js";
+import { encodeCircuit, MAX_GATES } from "../circuitUrl.js";
 
-export default function Studio({ onEvent = () => {} }) {
-  const [numQubits, setNumQubits] = useState(2);
-  const [gates, setGates] = useState(gatesFromUrl);
+/* Focused, spacious Circuit Studio: builder + multi-mode simulator + 3D Bloch.
+   Algorithms Lab, Challenges, and Quantum Tutor live cleanly in dedicated views. */
+export default function Studio({
+  numQubits,
+  setNumQubits,
+  gates,
+  setGates,
+  onEvent = () => {},
+  onTutorHint = () => {},
+}) {
   const [selected, setSelected] = useState("H");
   const [target, setTarget] = useState(0);
-  const [control, setControl] = useState(0);
+  const [control, setControl] = useState(numQubits > 1 ? 1 : 0);
   const [angle, setAngle] = useState(90);
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
-  const [health, setHealth] = useState(null);
-  const [tutorText, setTutorText] = useState(
-    "Pick a gate. The tutor explains what it does before you add it.",
-  );
-  const [question, setQuestion] = useState("");
-  const [algorithm, setAlgorithm] = useState(null);
-  const [marked, setMarked] = useState("11");
-  const [challenges, setChallenges] = useState([]);
-  const [challengeResult, setChallengeResult] = useState(null);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth(null));
-    api
-      .challenges()
-      .then((body) => setChallenges(body.challenges))
-      .catch(() => setChallenges([]));
-  }, []);
+  const [shareStatus, setShareStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const requestId = useRef(0);
 
   const runAll = useCallback(async () => {
+    const currentRequestId = ++requestId.current;
+    setBusy(true);
+    setResults({});
+    setError("");
     try {
       const [ideal, noisy, shots] = await Promise.all([
         api.simulate(numQubits, gates, "ideal"),
         api.simulate(numQubits, gates, "noisy"),
         api.simulate(numQubits, gates, "shots"),
       ]);
+      if (currentRequestId !== requestId.current) return;
       setResults({ ideal, noisy, shots });
-      setError("");
     } catch (err) {
-      setError(
-        `Backend not reachable. Start it on port 8000, then add a gate. (${err.message})`,
-      );
+      if (currentRequestId !== requestId.current) return;
+      setError(`Simulation request failed. Check the Qiskit API connection. (${err.message})`);
+    } finally {
+      if (currentRequestId === requestId.current) setBusy(false);
     }
   }, [numQubits, gates]);
 
   useEffect(() => {
-    const timer = setTimeout(runAll, 250);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(runAll, 220);
+    return () => {
+      clearTimeout(timer);
+      requestId.current += 1;
+    };
   }, [runAll]);
+
+  useEffect(() => {
+    const selectedTarget = Number(target);
+    const selectedControl = Number(control);
+    if (selectedTarget >= numQubits) setTarget(0);
+    if (numQubits < 2) {
+      if (selectedControl !== 0) setControl(0);
+    } else if (
+      selectedControl >= numQubits ||
+      selectedControl === selectedTarget
+    ) {
+      setControl(selectedTarget === 0 ? 1 : 0);
+    }
+  }, [numQubits, target, control]);
 
   const explainGate = async (name) => {
     setSelected(name);
     try {
       const body = await api.tutor(name, null);
-      setTutorText(body.explanation);
+      onTutorHint(name, body.explanation);
     } catch {
-      setTutorText("Tutor needs the backend running on port 8000.");
+      // Offline backend message shown via main error banner if needed
     }
   };
 
   const addGate = () => {
+    if (gates.length >= MAX_GATES) {
+      setError(`Circuits are limited to ${MAX_GATES} gates.`);
+      return;
+    }
     const gate = { name: selected, target: Number(target) };
     if (TWO_QUBIT_GATES.includes(selected)) {
+      if (numQubits < 2) {
+        setError("A two-qubit gate needs at least two qubits.");
+        return;
+      }
       gate.control = Number(control);
       if (gate.control === gate.target) {
         setError("Control and target must be different qubits.");
@@ -81,54 +101,40 @@ export default function Studio({ onEvent = () => {} }) {
     }
     if (ROTATION_GATES.includes(selected)) {
       gate.angle = (Number(angle) * Math.PI) / 180;
+      if (!Number.isFinite(gate.angle)) {
+        setError("Enter a finite rotation angle.");
+        return;
+      }
     }
+    setError("");
     setGates((current) => [...current, gate]);
     onEvent("gate", selected);
   };
 
+  const removeGate = (index) => {
+    setGates((current) => current.filter((_, i) => i !== index));
+  };
+
   const loadPreset = (name) => {
     setNumQubits(2);
+    setTarget(0);
+    setControl(1);
     setGates(PRESETS[name]);
-    setChallengeResult(null);
+    setError("");
   };
 
   const share = async () => {
-    const encoded = btoa(JSON.stringify(gates));
-    const url = `${window.location.origin}${window.location.pathname}?circuit=${encoded}`;
-    await navigator.clipboard.writeText(url).catch(() => {});
-    window.history.replaceState(null, "", url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const runAlgorithm = async (kind) => {
     try {
-      const body =
-        kind === "grover"
-          ? await api.grover(marked)
-          : await api.deutschJozsa(kind);
-      setAlgorithm(body);
-      setNumQubits(2);
-      setGates(body.gates);
-    } catch (err) {
-      setError(err.message);
+      const url = new URL(window.location.href);
+      url.searchParams.set("circuit", encodeCircuit(numQubits, gates));
+      window.history.replaceState(null, "", url.href);
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(url.href);
+      setShareStatus("Link copied");
+    } catch {
+      setShareStatus("Link ready in address bar");
     }
-  };
-
-  const checkChallenge = async (challenge) => {
-    try {
-      const result = await api.checkChallenge(challenge.id, numQubits, gates);
-      setChallengeResult(result);
-      if (result.passed) onEvent("challenge", challenge.id);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const askTutor = async () => {
-    if (!question.trim()) return;
-    const body = await api.tutor(null, question).catch(() => null);
-    if (body) setTutorText(body.explanation);
+    setTimeout(() => setShareStatus(""), 2000);
   };
 
   const qubitOptions = useMemo(
@@ -137,28 +143,24 @@ export default function Studio({ onEvent = () => {} }) {
   );
 
   return (
-    <div>
-      <p className="row between">
-        <span className="muted">Build circuits. Compare simulators. Learn quantum by touch.</span>
-        <span className="status">
-          {health
-            ? `IBM Qiskit ${health.qiskit_version} connected`
-            : "Backend offline, start port 8000"}
-        </span>
-      </p>
-
+    <div className="page-enter">
       {error ? <div className="error">{error}</div> : null}
 
       <section className="card">
-        <div className="row between">
-          <h2>Circuit builder</h2>
-          <div className="row">
+        <div className="card-head">
+          <div>
+            <div className="card-eyebrow">Interactive Builder</div>
+            <h2 style={{ marginBottom: 0 }}>
+              Quantum circuit editor {busy ? "· simulating..." : ""}
+            </h2>
+          </div>
+          <div className="row" style={{ marginBottom: 0 }}>
             {Object.keys(PRESETS).map((name) => (
               <button key={name} onClick={() => loadPreset(name)}>
                 {name}
               </button>
             ))}
-            <button onClick={share}>{copied ? "Link copied" : "Share link"}</button>
+            <button onClick={share}>{shareStatus || "Share URL"}</button>
           </div>
         </div>
 
@@ -168,8 +170,12 @@ export default function Studio({ onEvent = () => {} }) {
             <select
               value={numQubits}
               onChange={(event) => {
-                setNumQubits(Number(event.target.value));
+                const count = Number(event.target.value);
+                setNumQubits(count);
                 setGates([]);
+                setTarget(0);
+                setControl(count > 1 ? 1 : 0);
+                setError("");
               }}
             >
               {[1, 2, 3, 4].map((n) => (
@@ -197,49 +203,44 @@ export default function Studio({ onEvent = () => {} }) {
           ) : null}
           {ROTATION_GATES.includes(selected) ? (
             <label>
-              Angle degrees
+              Angle (deg)
               <input
                 type="number"
                 value={angle}
                 onChange={(e) => setAngle(e.target.value)}
+                style={{ width: 96 }}
               />
             </label>
           ) : null}
-          <button className="primary" onClick={addGate}>
+          <button
+            className="primary"
+            onClick={addGate}
+            disabled={gates.length >= MAX_GATES || (TWO_QUBIT_GATES.includes(selected) && numQubits < 2)}
+          >
             Add {selected}
           </button>
-          <button onClick={() => setGates((g) => g.slice(0, -1))}>Undo</button>
-          <button onClick={() => setGates([])}>Clear</button>
+          <button onClick={() => setGates((g) => g.slice(0, -1))} disabled={!gates.length}>
+            Undo
+          </button>
+          <button onClick={() => setGates([])} disabled={!gates.length}>
+            Clear
+          </button>
         </div>
 
-        <GatePalette selected={selected} onSelect={explainGate} />
+        <GatePalette
+          selected={selected}
+          numQubits={numQubits}
+          onSelect={explainGate}
+        />
 
-        <CircuitGrid qubitOptions={qubitOptions} gates={gates} />
+        <CircuitGrid
+          qubitOptions={qubitOptions}
+          gates={gates}
+          onRemove={removeGate}
+        />
       </section>
 
       <MultiSimulator results={results} />
-
-      <section className="grid">
-        <AlgorithmStudio
-          marked={marked}
-          setMarked={setMarked}
-          algorithm={algorithm}
-          onRun={runAlgorithm}
-        />
-        <TutorPanel
-          text={tutorText}
-          question={question}
-          setQuestion={setQuestion}
-          onAsk={askTutor}
-        />
-      </section>
-
-      <ChallengeGrid
-        challenges={challenges}
-        result={challengeResult}
-        onCheck={checkChallenge}
-      />
-
     </div>
   );
 }

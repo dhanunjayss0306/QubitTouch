@@ -106,8 +106,8 @@ export default function Admin({ user }) {
               style={{
                 background:
                   day.count === 0
-                    ? "#F5F5F7"
-                    : `rgba(0, 113, 227, ${0.25 + 0.75 * (day.count / maxDay)})`,
+                    ? "#0d0b0a"
+                    : `rgba(209, 103, 31, ${0.28 + 0.72 * (day.count / maxDay)})`,
               }}
             />
           ))}

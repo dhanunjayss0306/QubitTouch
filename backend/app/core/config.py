@@ -14,9 +14,6 @@ class Settings:
         ).split(",")
         if origin.strip()
     ]
-    groq_api_key = os.getenv("GROQ_API_KEY", "")
-    supabase_url = os.getenv("SUPABASE_URL", "")
-    supabase_anon_key = os.getenv("SUPABASE_ANON_KEY", "")
 
 
 settings = Settings()

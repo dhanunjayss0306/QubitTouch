@@ -1,11 +1,35 @@
 import { COMPETENCIES, MODULES } from "../data/curriculum.js";
 
+const RADAR_SHORT = {
+  mathematics: "Math",
+  qubits: "Qubits",
+  gates: "Gates",
+  entanglement: "Entangle",
+  circuits: "Circuits",
+  measurement: "Measure",
+  qiskit: "Qiskit",
+  algorithms: "Algos",
+  qml: "QML",
+  noise: "Noise",
+  error_correction: "Err Corr",
+  hardware: "Hardware",
+  cryptography: "Crypto",
+  optimization: "Optim",
+  research: "Research",
+  simulation: "Sim",
+};
+
+function shortLabel(c) {
+  const raw = RADAR_SHORT[c.id] || c.label.replace(/^Quantum\s+/i, "").split(" ")[0];
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 function radarPoints(skills, scale) {
-  const cx = 170;
-  const cy = 170;
+  const cx = 210;
+  const cy = 180;
   return COMPETENCIES.map((competency, index) => {
     const angle = (index / COMPETENCIES.length) * Math.PI * 2 - Math.PI / 2;
-    const radius = 130 * scale * ((skills[competency.id] || 0) / 100);
+    const radius = 112 * scale * ((skills[competency.id] || 0) / 100);
     return `${cx + radius * Math.cos(angle)},${cy + radius * Math.sin(angle)}`;
   }).join(" ");
 }
@@ -32,7 +56,7 @@ export default function Skills({ progress }) {
         </p>
         <div className="grid">
           <svg
-            viewBox="0 0 340 340"
+            viewBox="0 0 420 360"
             className="radar"
             role="img"
             aria-label={`Skill radar, average ${average} percent`}
@@ -42,28 +66,31 @@ export default function Skills({ progress }) {
                 key={fraction}
                 points={ringPoints(fraction)}
                 fill="none"
-                stroke="#D2D2D7"
+                stroke="#483c35"
               />
             ))}
             <polygon
               points={radarPoints(progress.skills, 1)}
-              fill="rgba(0, 113, 227, 0.18)"
-              stroke="#0071E3"
+              fill="rgba(209, 103, 31, 0.24)"
+              stroke="#d1671f"
               strokeWidth="2"
             />
             {COMPETENCIES.map((competency, index) => {
               const angle =
                 (index / COMPETENCIES.length) * Math.PI * 2 - Math.PI / 2;
+              const cos = Math.cos(angle);
               return (
                 <text
                   key={competency.id}
-                  x={170 + 152 * Math.cos(angle)}
-                  y={170 + 152 * Math.sin(angle)}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fill="#1D1D1F"
+                  x={210 + 132 * cos}
+                  y={180 + 132 * Math.sin(angle)}
+                  textAnchor={Math.abs(cos) < 0.2 ? "middle" : cos > 0 ? "start" : "end"}
+                  dominantBaseline="middle"
+                  fontSize="10.5"
+                  fill="var(--text-secondary)"
+                  fontFamily="var(--font-mono)"
                 >
-                  {competency.label.split(" ")[0]}
+                  {shortLabel(competency)}
                 </text>
               );
             })}

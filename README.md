@@ -1,7 +1,7 @@
 # QubitTouch Studio
 
-AI-based interactive quantum algorithm learning and multi-simulator
-studio, built for CH-68.
+Interactive quantum algorithm learning and multi-simulator studio,
+built for CH-68.
 
 Build circuits. Compare simulators. Learn quantum by touch.
 
@@ -17,13 +17,13 @@ Every simulation runs in the backend on **IBM Qiskit** and
 - Bloch sphere for q0 and the full state vector, updated per gate.
 - Algorithm studio: Grover search for any marked 2-qubit state and
   Deutsch-Jozsa constant versus balanced, gates loaded into the builder.
-- Tutor with checked offline explanations for every gate and topic.
-  An optional Groq key can be added later through the environment.
+- Offline tutor with curated explanations for every gate and topic. It
+  does not call an external AI service.
 - Auto-checked challenges, verified against the Qiskit result.
 - 24-module curriculum, beginner to expert, with search, level
   filters, confidence ratings and completion tracking.
-- Local accounts: register and log in with progress saved per user
-  in the browser. No server, no keys, guest mode included.
+- Local demo profiles: progress is saved per profile in this browser.
+  These are not server-backed accounts; guest mode is included.
 - Assessment quiz, one question per competency, generating a
   personalised roadmap across all 24 modules.
 - Skill map: radar and bars for 14 competencies, plus a progress
@@ -32,8 +32,8 @@ Every simulation runs in the backend on **IBM Qiskit** and
 - Classical vs quantum race simulator for Grover, Shor,
   Deutsch-Jozsa, Simon, HHL and QFT with animated step counters.
 - Circuit puzzles: six levels with hints, checked against Qiskit.
-- Admin panel: local analytics, activity heatmap, gate usage,
-  module completion funnel and the user table.
+- Admin panel: local analytics for profiles stored in this browser,
+  including an activity heatmap, gate usage and module completion.
 
 Labels read q0 first: |10> means q0 is 1 and q1 is 0.
 
@@ -123,15 +123,20 @@ curl -X POST localhost:8000/api/simulate \
 
 ## Stack
 
-React and Vite frontend (JavaScript and CSS). FastAPI backend (Python). Optional Supabase SQL schema and TypeScript Edge Function. IBM Qiskit with Qiskit Aer
-for statevector, density-matrix noise and shot sampling. Flat white,
-ink and blue interface in Inter.
+React and Vite frontend (JavaScript and CSS). FastAPI backend (Python).
+Qiskit Statevector produces exact results; Qiskit Aer handles noisy and
+shot-sampled simulations. Supabase schema and tutor function are optional
+scaffolds and are not connected to the app.
 
 ## Deploy on Render
 
-Blueprint: https://dashboard.render.com/blueprint/new?repo=https://github.com/dhanunjayss0306/QubitTouch
+Connect the repository to Render and apply `render.yaml`. The blueprint
+creates a free FastAPI service and a static frontend. Confirm the URLs
+Render assigns: if they differ from the values in `render.yaml`, update
+`CORS_ORIGINS` on the API and `VITE_API_BASE_URL` on the frontend before
+deploying. The API health check is `/api/health`. The free API service
+may sleep when idle. Later pushes to the connected branch auto-redeploy.
 
-Deploy Blueprint with the free plan. Leave GROQ and Supabase values
-blank for the hackathon build. Frontend: qubittouch.onrender.com,
-API health: qubittouch-api.onrender.com/api/health. Free API sleeps;
-open health two minutes before judging. Later pushes auto-redeploy.
+Profiles and learning progress stay in the visitor's browser. The demo
+profile form is not secure authentication; do not use a real or reused
+password. No tutorial video files are included in this repository.

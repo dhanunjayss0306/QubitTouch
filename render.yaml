@@ -14,18 +14,12 @@ services:
         value: "3.12"
       - key: CORS_ORIGINS
         value: https://qubittouch.onrender.com
-      - key: GROQ_API_KEY
-        sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_ANON_KEY
-        sync: false
 
   - type: web
     name: qubittouch
     runtime: static
     rootDir: frontend
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL

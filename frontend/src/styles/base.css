@@ -1,61 +1,162 @@
-/* Base: flat design law. White, ink, one blue. Inter only.
-   Layout structure follows the quantumai reference; colour, shape
-   and motion follow the saved design rules. No gradients, no glow,
-   no glass, no purple. */
+/* ==========================================================================
+   QubitTouch Studio — Exact Palette System (base.css)
+     #010000  Black
+     #171413  Kokushoku Black
+     #483C35  Delicioso
+     #959190  Grey Shingle
+     #EBEAE9  Mystic White
+     #D1671F  Chocolate / Burnt Amber
+   ========================================================================== */
 :root {
-  --bg-primary: #FFFFFF;
-  --bg-secondary: #FFFFFF;
-  --bg-card: #FFFFFF;
-  --bg-muted: #F5F5F7;
-  --border: #D2D2D7;
-  --border-strong: #86868B;
-  --text-primary: #1D1D1F;
-  --text-secondary: #424245;
-  --text-muted: #6E6E73;
-  --accent: #0071E3;
-  --accent-hover: #0060C9;
-  --accent-soft: #E8F2FC;
-  --success: #1D7A3A;
-  --danger: #B42318;
+  --black: #010000;
+  --surface: #171413;
+  --surface-raised: #1f1b19;
+  --surface-hover: #272220;
+  --surface-sunk: #0d0b0a;
+  --umber: #483c35;
+
+  --border: #2c2623;
+  --border-strong: #483c35;
+  --accent-border: rgba(209, 103, 31, 0.55);
+
+  --bg-primary: #010000;
+  --bg-secondary: #171413;
+  --bg-card: #171413;
+  --bg-muted: #0d0b0a;
+
+  --text-primary: #ebeae9;
+  --text-secondary: #c9c6c4;
+  --text-muted: #959190;
+
+  --accent: #d1671f;
+  --accent-hover: #e0762c;
+  --accent-soft: rgba(209, 103, 31, 0.14);
+
+  --success: #6fa87a;
+  --success-soft: rgba(111, 168, 122, 0.14);
+  --danger: #d96459;
+  --danger-soft: rgba(217, 100, 89, 0.14);
+
+  --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.5);
+
   --font-main: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --sidebar-width: 260px;
+  --topbar-height: 64px;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--black);
+}
+
 body {
-  margin: 0; color: var(--text-primary); font-family: var(--font-main);
-  background: var(--bg-primary); min-height: 100vh;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  background-color: var(--black);
+  background-image:
+    linear-gradient(rgba(72, 60, 53, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(72, 60, 53, 0.14) 1px, transparent 1px);
+  background-size: 40px 40px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; margin: 0 0 8px; letter-spacing: -0.02em; }
-h2 { font-size: 22px; line-height: 1.25; margin: 0 0 12px; letter-spacing: -0.01em; }
-h3 { font-size: 16px; margin: 16px 0 8px; }
-p { line-height: 1.6; color: var(--text-secondary); }
-.muted { color: var(--text-muted); }
-.mono { margin: 4px 0; color: var(--text-primary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--umber); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::selection { background: rgba(209, 103, 31, 0.35); color: var(--text-primary); }
+
+h1 { font-size: clamp(2rem, 3.5vw, 3.1rem); margin: 0 0 10px; letter-spacing: -0.03em; line-height: 1.08; font-weight: 800; color: var(--text-primary); }
+h2 { font-size: 1.32rem; margin: 0 0 10px; letter-spacing: -0.02em; font-weight: 700; color: var(--text-primary); }
+h3 { font-size: 1rem; margin: 14px 0 8px; letter-spacing: -0.01em; font-weight: 650; color: var(--text-primary); }
+p { line-height: 1.58; color: var(--text-secondary); margin: 0 0 10px; }
+.muted { color: var(--text-muted); font-size: 0.88rem; }
+.mono { font-family: var(--font-mono); margin: 4px 0; color: var(--accent); font-size: 0.86rem; overflow-wrap: anywhere; }
+.accent-text { color: var(--accent); }
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 select, input, textarea {
-  font: inherit; min-height: 44px; padding: 9px 12px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: #FFFFFF; color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--text-primary);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
-select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+select:hover, input:hover, textarea:hover { border-color: var(--text-muted); }
+select:focus, input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(209, 103, 31, 0.28);
+}
+input[type="range"] { padding: 0; background: transparent; border: none; accent-color: var(--accent); cursor: pointer; }
+input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+
 button {
-  font: inherit; font-weight: 600; min-height: 44px; padding: 9px 16px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  background: #FFFFFF; color: var(--text-primary); cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
 }
-button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); transform: translateY(-1px); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #FFFFFF; }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
+button:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--black); font-weight: 700; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--black); }
+
+button.ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+button.ghost:hover:not(:disabled) { background: var(--surface-raised); border-color: var(--border); }
+
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
-th { color: var(--text-primary); font-size: 13px; }
-tr.highlight td { background: var(--accent-soft); font-weight: 600; color: var(--text-primary); }
-input[type="range"] { accent-color: var(--accent); padding: 0; border: 0; min-height: 44px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 0.88rem; }
+th { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: var(--surface-sunk); }
+tr:hover td { background: rgba(72, 60, 53, 0.18); }
+tr.highlight td { background: var(--accent-soft); font-weight: 600; color: var(--text-primary); border-bottom-color: var(--accent-border); }
+
+@keyframes qt-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes qt-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes qt-float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+@keyframes qt-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes qt-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes qt-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.page-enter { animation: qt-page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }

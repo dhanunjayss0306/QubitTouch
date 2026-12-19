@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { competencyLabel } from "../data/curriculum.js";
+import { MODULES, competencyLabel } from "../data/curriculum.js";
 import { GOALS, QUESTIONS, buildRoadmap } from "../data/assessment.js";
 
 export default function Roadmap({ progress, update, goLearn }) {

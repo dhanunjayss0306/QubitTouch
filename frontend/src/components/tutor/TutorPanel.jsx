@@ -1,7 +1,7 @@
 export default function TutorPanel({ text, question, setQuestion, onAsk }) {
   return (
     <div className="card">
-      <h2>AI tutor</h2>
+      <h2>Offline quantum tutor</h2>
       <p>{text}</p>
       <div className="row">
         <input
@@ -13,8 +13,8 @@ export default function TutorPanel({ text, question, setQuestion, onAsk }) {
         <button onClick={onAsk}>Ask</button>
       </div>
       <p className="muted">
-        Works offline with checked explanations. A Groq key can be added
-        later through the backend environment.
+        Uses curated explanations and works offline. It does not send
+        questions to an external AI service.
       </p>
     </div>
   );

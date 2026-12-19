@@ -10,16 +10,16 @@
   `app/services` owns Qiskit simulation, algorithms, tutor text and
   challenge checking, `app/models` owns request schemas,
   `app/core` owns settings.
-- `supabase/` optional cloud layer: SQL schema with row level
-  security and a Groq tutor Edge Function in TypeScript. The app
-  runs without it; accounts and progress stay in the browser.
+- `supabase/` optional scaffold: SQL schema with row level security
+  and a Groq tutor Edge Function in TypeScript. The current frontend
+  and FastAPI backend do not connect to either service.
 
 ## Simulation rule
 
-The browser never simulates a circuit. Every probability, amplitude
-and Bloch vector comes from IBM Qiskit / Qiskit Aer in
-`backend/app/services/qiskit_simulator.py`, in three modes: ideal
-statevector, noisy depolarising density matrix, and sampled shots.
+The browser never simulates a circuit. Exact probabilities, amplitudes
+and Bloch vectors come from Qiskit's Statevector simulator. Noisy
+density-matrix and sampled-shot modes run on Qiskit Aer in
+`backend/app/services/qiskit_simulator.py`.
 Labels read q0 first: |10> means q0 is 1 and q1 is 0.
 
 ## Data flow

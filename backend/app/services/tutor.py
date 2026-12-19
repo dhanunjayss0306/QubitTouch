@@ -1,5 +1,3 @@
-import os
-
 EXPLANATIONS = {
     "H": "Hadamard. Puts a qubit into superposition: |0> becomes an equal "
          "mix of |0> and |1>, so measurement is 50/50.",
@@ -36,8 +34,9 @@ TOPICS = {
               "then amplifies it. About sqrt(N) rounds find it.",
     "noise": "Real hardware makes small errors. The noisy simulator adds "
              "depolarising error so you can watch clean bars blur.",
-    "qiskit": "Qiskit is IBM's open-source quantum SDK. This studio runs "
-              "every circuit on Qiskit Aer, IBM's simulator.",
+    "qiskit": "Qiskit is IBM's open-source quantum SDK. This studio uses "
+              "Qiskit Statevector for exact results and Qiskit Aer for noisy "
+              "and sampled runs.",
 }
 
 
@@ -57,5 +56,4 @@ def explain(gate: str | None, question: str | None) -> dict:
     return {
         "explanation": text,
         "source": source,
-        "groq_configured": bool(os.getenv("GROQ_API_KEY")),
     }

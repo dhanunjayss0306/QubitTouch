@@ -41,6 +41,10 @@ def check(request: ChallengeCheckRequest) -> dict:
     challenge = next((c for c in CHALLENGES if c["id"] == request.challenge_id), None)
     if challenge is None:
         raise ValueError(f"Unknown challenge '{request.challenge_id}'")
+    if request.num_qubits != challenge["num_qubits"]:
+        raise ValueError(
+            f"Challenge '{challenge['id']}' requires {challenge['num_qubits']} qubits"
+        )
     result = simulate(
         SimulateRequest(
             num_qubits=request.num_qubits, gates=request.gates, mode="ideal"

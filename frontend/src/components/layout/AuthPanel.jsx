@@ -49,9 +49,10 @@ export default function AuthPanel({ user, setUser }) {
     <form className="card auth-card" onSubmit={submit}>
       <h2>{mode === "register" ? "Create your account" : "Welcome back"}</h2>
       <p className="muted">
-        Accounts and progress stay in this browser. No server, no keys.
-        The first account created becomes the local admin. You can also
-        keep exploring as a guest; progress is saved either way.
+        Demo profiles and progress stay in this browser; they are not secure
+        cloud accounts. Do not use a real or reused password. The first
+        profile created here becomes the local admin. Guest progress is saved
+        too.
       </p>
       {mode === "register" ? (
         <label>

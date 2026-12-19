@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../services/api.js";
 import ProbabilityBars from "../components/charts/ProbabilityBars.jsx";
 import { PUZZLES, PUZZLE_GATES } from "../data/puzzles.js";
+import { MAX_GATES } from "../circuitUrl.js";
 
 export default function Puzzles({ progress, update }) {
   const [activeId, setActiveId] = useState(PUZZLES[0].id);
@@ -25,6 +26,10 @@ export default function Puzzles({ progress, update }) {
   };
 
   const addGate = () => {
+    if (gates.length >= MAX_GATES) {
+      setError(`Circuits are limited to ${MAX_GATES} gates.`);
+      return;
+    }
     const gate = { name: selected, target: Number(target) };
     if (selected === "CNOT" || selected === "CZ") {
       gate.control = Number(control);
@@ -73,15 +78,18 @@ export default function Puzzles({ progress, update }) {
           circuit that reaches the target state passes.{" "}
           {solved.size}/{PUZZLES.length} solved.
         </p>
-        <div className="row">
+        <div className="puzzle-levels">
           {PUZZLES.map((p) => (
             <button
               key={p.id}
-              className={p.id === activeId ? "gate selected" : "gate"}
+              type="button"
+              className={p.id === activeId ? "puzzle-level-btn selected" : "puzzle-level-btn"}
               onClick={() => open(p.id)}
             >
-              Level {p.level}: {p.title}
-              {solved.has(p.id) ? " (solved)" : ""}
+              <span className="muted" style={{ fontSize: "0.7rem", fontFamily: "var(--font-mono)" }}>
+                Level {p.level}{solved.has(p.id) ? " · Solved" : ""}
+              </span>
+              <strong>{p.title}</strong>
             </button>
           ))}
         </div>
@@ -120,7 +128,7 @@ export default function Puzzles({ progress, update }) {
               </select>
             </label>
           ) : null}
-          <button className="primary" onClick={addGate}>Add {selected}</button>
+          <button className="primary" onClick={addGate} disabled={gates.length >= MAX_GATES}>Add {selected}</button>
           <button onClick={() => setGates((g) => g.slice(0, -1))}>Undo</button>
           <button onClick={() => setGates([])}>Clear</button>
           <button

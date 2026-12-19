@@ -1,7 +1,8 @@
 # QubitTouch API
 
-Base URL local: `http://127.0.0.1:8000`. The Vite dev server proxies
-`/api` to it, so the frontend calls relative paths.
+Local base URL: `http://127.0.0.1:8000`. The Vite dev server proxies
+`/api` to it. For deployment, the frontend reads `VITE_API_BASE_URL`
+and the API must allow the frontend origin in `CORS_ORIGINS`.
 
 | Route | Purpose |
 | --- | --- |
