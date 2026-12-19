@@ -8,7 +8,7 @@ import Achievements from "./pages/Achievements.jsx";
 import Race from "./pages/Race.jsx";
 import Puzzles from "./pages/Puzzles.jsx";
 import Admin from "./pages/Admin.jsx";
-import { useQubitTouch } from "./store.js";
+import { useQubitTouch } from "./hooks/useQubitTouch.js";
 
 const TABS = [
   { id: "studio", label: "Studio" },

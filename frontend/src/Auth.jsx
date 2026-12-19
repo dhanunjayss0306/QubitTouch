@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { loginUser, logoutUser, registerUser } from "./store.js";
+import { loginUser, logoutUser, registerUser } from "./services/auth.js";
 
 export default function Auth({ user, setUser }) {
   const [mode, setMode] = useState("login");

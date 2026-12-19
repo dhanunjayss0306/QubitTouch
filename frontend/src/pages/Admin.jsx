@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { MODULES } from "../data/curriculum.js";
-import { loadProgress, loadUsers } from "../store.js";
+import { loadUsers } from "../services/auth.js";
+import { loadProgress } from "../services/progress.js";
 
 // Local analytics: aggregates every account stored in this browser
 // plus guest progress. No server, so this is a classroom/demo view.
