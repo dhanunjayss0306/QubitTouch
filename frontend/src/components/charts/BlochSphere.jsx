@@ -27,8 +27,8 @@ export default function BlochSphere({ vector }) {
 
     ctx.fillStyle = "#1D1D1F";
     ctx.font = "600 13px Inter, sans-serif";
-    ctx.fillText("|0>", centre - 10, centre - radius - 6);
-    ctx.fillText("|1>", centre - 10, centre + radius + 16);
+    ctx.fillText("|0⟩", centre - 10, centre - radius - 6);
+    ctx.fillText("|1⟩", centre - 10, centre + radius + 16);
 
     const { x = 0, y = 0, z = 1 } = vector || {};
     // Simple projection: x right, z up, y into a slight diagonal.

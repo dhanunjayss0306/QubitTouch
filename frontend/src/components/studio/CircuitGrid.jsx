@@ -29,7 +29,7 @@ export default function CircuitGrid({ qubitOptions, gates }) {
       </div>
       <p className="muted">
         Steps: {gates.map((g) => g.name).join(" then ") || "none yet"}.
-        Labels read q0 first, so |10&gt; means q0 is 1.
+        Labels read q0 first, so |10⟩ means q0 is 1.
       </p>
     </>
   );

@@ -32,6 +32,11 @@ export default function Studio({ onEvent = () => {} }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    setTarget((v) => Math.min(Number(v), numQubits - 1));
+    setControl((v) => Math.min(Number(v), numQubits - 1));
+  }, [numQubits]);
+
+  useEffect(() => {
     api.health().then(setHealth).catch(() => setHealth(null));
     api
       .challenges()
