@@ -161,3 +161,12 @@ footer { color: #6E6E73; font-size: 14px; margin-top: 8px; }
 .badge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; opacity: 0.55; }
 .badge.earned { opacity: 1; border-color: #0071E3; }
 .badge-mark { font-size: 28px; color: #0071E3; display: block; }
+
+.race-lane { margin: 18px 0; }
+.race-track { height: 26px; }
+.bar-fill.classical { background: #6E6E73; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #D2D2D7; }
+tr.highlight td { background: #F5F5F7; font-weight: 600; }
+input[type="range"] { accent-color: #0071E3; }
