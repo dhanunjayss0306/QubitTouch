@@ -1,12 +1,12 @@
 const NAV = [
-  { id: "studio", icon: "⚡", label: "Circuit Builder" },
-  { id: "learn", icon: "▦", label: "Modules" },
-  { id: "roadmap", icon: "◇", label: "My Roadmap" },
-  { id: "skills", icon: "◈", label: "Skill Map" },
-  { id: "achievements", icon: "★", label: "Achievements" },
-  { id: "race", icon: "≋", label: "Quantum Race" },
-  { id: "puzzles", icon: "⬡", label: "Circuit Puzzles" },
-  { id: "admin", icon: "⚙", label: "Admin" },
+  { id: "studio", icon: "CB", label: "Circuit Builder" },
+  { id: "learn", icon: "24", label: "Modules" },
+  { id: "roadmap", icon: "RM", label: "My Roadmap" },
+  { id: "skills", icon: "SK", label: "Skill Map" },
+  { id: "achievements", icon: "AC", label: "Achievements" },
+  { id: "race", icon: "QR", label: "Quantum Race" },
+  { id: "puzzles", icon: "PZ", label: "Circuit Puzzles" },
+  { id: "admin", icon: "AD", label: "Admin" },
 ];
 
 export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) {
@@ -14,7 +14,7 @@ export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) 
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <span className="logo-mark">⚛</span> QubitTouch
+        <span className="logo-mark" aria-hidden="true">Q</span> QubitTouch
       </div>
       <p className="sidebar-tag">Build circuits. Compare simulators. Learn quantum by touch.</p>
 
@@ -35,7 +35,7 @@ export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) 
             className={tab === item.id ? "sidebar-link active" : "sidebar-link"}
             onClick={() => setTab(item.id)}
           >
-            <span className="icon">{item.icon}</span>
+            <span className="icon" aria-hidden="true">{item.icon}</span>
             <span>{item.label}</span>
           </button>
         ))}

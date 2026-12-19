@@ -15,7 +15,7 @@ export default function Achievements({ progress }) {
           return (
             <div className={unlocked ? "badge earned" : "badge"} key={id}>
               <span className="badge-mark" aria-hidden="true">
-                {unlocked ? "★" : "☆"}
+                {unlocked ? "OK" : "--"}
               </span>
               <strong>{title}</strong>
               <p>{description}</p>
