@@ -1,5 +1,5 @@
-from .models import ChallengeCheckRequest, SimulateRequest
-from .simulator import simulate
+from ..models.schemas import ChallengeCheckRequest, SimulateRequest
+from .qiskit_simulator import simulate
 
 CHALLENGES = [
     {

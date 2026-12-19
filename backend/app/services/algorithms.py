@@ -1,7 +1,7 @@
 from qiskit import QuantumCircuit
 
-from .models import Gate
-from .simulator import ideal_probabilities
+from ..models.schemas import Gate
+from .qiskit_simulator import ideal_probabilities
 
 
 def _result(name: str, circuit: QuantumCircuit, gates: list[dict], note: str) -> dict:

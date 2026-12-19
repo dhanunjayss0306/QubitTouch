@@ -7,7 +7,7 @@ from qiskit.quantum_info import DensityMatrix, Statevector, partial_trace
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 
-from .models import Gate, SimulateRequest
+from ..models.schemas import Gate, SimulateRequest
 
 SINGLE = {
     "H": "h", "X": "x", "Y": "y", "Z": "z", "S": "s", "T": "t",
