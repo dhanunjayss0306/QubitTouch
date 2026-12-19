@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../services/api.js";
 import ProbabilityBars from "../components/charts/ProbabilityBars.jsx";
+import CircuitGrid from "../components/studio/CircuitGrid.jsx";
 import { PUZZLES, PUZZLE_GATES } from "../data/puzzles.js";
 import { recomputeSkills } from "../services/skills.js";
 
@@ -15,6 +16,10 @@ export default function Puzzles({ progress, update }) {
   const [error, setError] = useState("");
 
   const puzzle = PUZZLES.find((p) => p.id === activeId);
+  useEffect(() => {
+    setTarget((v) => Math.min(Number(v), 1));
+    setControl((v) => Math.min(Number(v), 1));
+  }, [activeId]);
   const solved = new Set(progress.puzzlesSolved);
 
   const open = (id) => {
@@ -48,12 +53,18 @@ export default function Puzzles({ progress, update }) {
           Math.abs((probabilities[label] || 0) - (puzzle.target[label] || 0)) <
           0.02,
       );
-      setResult({ passed, probabilities });
+      const stars = passed
+        ? gates.length <= puzzle.optimal && hintsShown === 0 ? 3
+          : gates.length <= puzzle.optimal + 2 && hintsShown <= 1 ? 2 : 1
+        : 0;
+      setResult({ passed, probabilities, stars });
       setError("");
-      if (passed && !solved.has(puzzle.id)) {
+      if (passed) {
         update(
           (next) => {
-            next.puzzlesSolved.push(puzzle.id);
+            if (!next.puzzlesSolved.includes(puzzle.id)) next.puzzlesSolved.push(puzzle.id);
+            next.puzzleStars = next.puzzleStars || {};
+            next.puzzleStars[puzzle.id] = Math.max(next.puzzleStars[puzzle.id] || 0, stars);
             return recomputeSkills(next);
           },
           { type: "puzzle", detail: puzzle.id },
@@ -81,7 +92,7 @@ export default function Puzzles({ progress, update }) {
               onClick={() => open(p.id)}
             >
               Level {p.level}: {p.title}
-              {solved.has(p.id) ? " (solved)" : ""}
+              {solved.has(p.id) ? ` (${"★".repeat(progress.puzzleStars?.[p.id] || 0)})` : ""}
             </button>
           ))}
         </div>
@@ -90,6 +101,7 @@ export default function Puzzles({ progress, update }) {
       <section className="card">
         <h2>Level {puzzle.level}: {puzzle.title}</h2>
         <p>{puzzle.goal}</p>
+        <p className="muted">Optimal {puzzle.optimal} gates, no hints = 3 stars. Best {"★".repeat(progress.puzzleStars?.[puzzle.id] || 0)}{"☆".repeat(3 - (progress.puzzleStars?.[puzzle.id] || 0))}</p>
         <ProbabilityBars title="Target" probabilities={puzzle.target} />
 
         <div className="palette">
@@ -131,16 +143,7 @@ export default function Puzzles({ progress, update }) {
           <button className="primary" onClick={check}>Check with Qiskit</button>
         </div>
 
-        <p className="mono">
-          Your circuit:{" "}
-          {gates
-            .map((g) =>
-              g.control !== undefined
-                ? `${g.name}(q${g.control} to q${g.target})`
-                : `${g.name}(q${g.target})`,
-            )
-            .join(" then ") || "empty"}
-        </p>
+        <CircuitGrid qubitOptions={[0, 1]} gates={gates} />
         {puzzle.hints.slice(0, hintsShown).map((hint) => (
           <p className="muted" key={hint}>Hint: {hint}</p>
         ))}
@@ -150,7 +153,7 @@ export default function Puzzles({ progress, update }) {
             <ProbabilityBars title="Your result" probabilities={result.probabilities} />
             <p className={result.passed ? "pass" : "fail"}>
               {result.passed
-                ? "Solved. The Qiskit result matches the target."
+                ? `Solved with ${result.stars} star${result.stars === 1 ? "" : "s"} using ${gates.length} gates (optimal ${puzzle.optimal}).`
                 : "Not yet. Compare your bars with the target and adjust."}
             </p>
           </>
