@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Studio from "./pages/Studio.jsx";
 import Learn from "./pages/Learn.jsx";
 import Roadmap from "./pages/Roadmap.jsx";
@@ -16,6 +16,25 @@ export default function App() {
   const { user, setUser, progress, update, logEvent } = useQubitTouch();
   const [tab, setTab] = useState("studio");
   const [showAuth, setShowAuth] = useState(false);
+
+  useEffect(() => {
+    const items = document.querySelectorAll(".main-content .card, .main-content .auth-card");
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((item) => item.classList.add("is-visible"));
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }),
+      { threshold: 0.08 }
+    );
+    items.forEach((item) => { item.classList.add("reveal"); observer.observe(item); });
+    return () => observer.disconnect();
+  }, [tab, showAuth]);
 
   return (
     <div className="app-layout">
