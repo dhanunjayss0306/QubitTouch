@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ALGORITHMS, SIZES, formatSteps } from "../data/algorithms.js";
 
-export default function Race({ onEvent, progress, update }) {
+export default function Race({ onEvent, progress: userProgress, update }) {
   const [algorithmId, setAlgorithmId] = useState("grover");
   const [sizeIndex, setSizeIndex] = useState(4);
   const [progress, setProgress] = useState(0);
@@ -116,7 +116,7 @@ export default function Race({ onEvent, progress, update }) {
           <p className={betResult.won ? "pass" : "fail"}>
             {betResult.won ? "Good guess. " : "Not close. "}
             Actual speedup about {formatSteps(betResult.actual)}x.
-            {progress?.raceBets ? ` Bets won ${progress.raceBets.won}/${progress.raceBets.played}.` : ""}
+            {userProgress?.raceBets ? ` Bets won ${progress.raceBets.won}/${progress.raceBets.played}.` : ""}
           </p>
         ) : null}
         {lane(`Classical ${algorithm.classicalLabel}`, classicalSteps, "classical")}
