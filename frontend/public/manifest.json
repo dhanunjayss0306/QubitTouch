@@ -1,0 +1,12 @@
+{
+  "name": "QubitTouch Studio",
+  "short_name": "QubitTouch",
+  "description": "AI-based interactive quantum algorithm learning and multi-simulator studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0071E3",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
