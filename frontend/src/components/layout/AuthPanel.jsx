@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { loginUser, logoutUser, registerUser } from "./services/auth.js";
+import { loginUser, logoutUser, registerUser } from "../../services/auth.js";
 
-export default function Auth({ user, setUser }) {
+export default function AuthPanel({ user, setUser }) {
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

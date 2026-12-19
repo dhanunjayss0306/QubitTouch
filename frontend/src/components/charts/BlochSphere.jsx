@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function Bloch({ vector }) {
+export default function BlochSphere({ vector }) {
   const ref = useRef(null);
 
   useEffect(() => {

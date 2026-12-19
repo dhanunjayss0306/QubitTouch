@@ -1,4 +1,4 @@
-export default function Bars({ probabilities, title }) {
+export default function ProbabilityBars({ probabilities, title }) {
   const labels = Object.keys(probabilities || {}).sort();
   return (
     <div className="bars">

@@ -1,28 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "./api.js";
-import Bars from "./Bars.jsx";
-import Bloch from "./Bloch.jsx";
-
-const SINGLE = ["H", "X", "Y", "Z", "S", "T"];
-const ROTATION = ["RX", "RY", "RZ"];
-const TWO = ["CNOT", "CZ", "SWAP"];
-const PRESETS = {
-  Bell: [
-    { name: "H", target: 0 },
-    { name: "CNOT", control: 0, target: 1 },
-  ],
-  Superposition: [{ name: "H", target: 0 }],
-  "Bit flip": [{ name: "X", target: 0 }],
-};
-
-function gatesFromUrl() {
-  try {
-    const raw = new URLSearchParams(window.location.search).get("circuit");
-    return raw ? JSON.parse(atob(raw)) : PRESETS.Bell;
-  } catch {
-    return PRESETS.Bell;
-  }
-}
+import { api } from "../services/api.js";
+import GatePalette, {
+  ROTATION_GATES,
+  TWO_QUBIT_GATES,
+} from "../components/studio/GatePalette.jsx";
+import CircuitGrid from "../components/studio/CircuitGrid.jsx";
+import MultiSimulator from "../components/studio/MultiSimulator.jsx";
+import AlgorithmStudio from "../components/studio/AlgorithmStudio.jsx";
+import ChallengeGrid from "../components/studio/ChallengeGrid.jsx";
+import TutorPanel from "../components/tutor/TutorPanel.jsx";
+import { PRESETS, gatesFromUrl } from "../data/presets.js";
 
 export default function Studio({ onEvent = () => {} }) {
   const [numQubits, setNumQubits] = useState(2);
@@ -85,14 +72,14 @@ export default function Studio({ onEvent = () => {} }) {
 
   const addGate = () => {
     const gate = { name: selected, target: Number(target) };
-    if (TWO.includes(selected)) {
+    if (TWO_QUBIT_GATES.includes(selected)) {
       gate.control = Number(control);
       if (gate.control === gate.target) {
         setError("Control and target must be different qubits.");
         return;
       }
     }
-    if (ROTATION.includes(selected)) {
+    if (ROTATION_GATES.includes(selected)) {
       gate.angle = (Number(angle) * Math.PI) / 180;
     }
     setGates((current) => [...current, gate]);
@@ -198,7 +185,7 @@ export default function Studio({ onEvent = () => {} }) {
               ))}
             </select>
           </label>
-          {TWO.includes(selected) ? (
+          {TWO_QUBIT_GATES.includes(selected) ? (
             <label>
               Control
               <select value={control} onChange={(e) => setControl(e.target.value)}>
@@ -208,7 +195,7 @@ export default function Studio({ onEvent = () => {} }) {
               </select>
             </label>
           ) : null}
-          {ROTATION.includes(selected) ? (
+          {ROTATION_GATES.includes(selected) ? (
             <label>
               Angle degrees
               <input
@@ -225,150 +212,33 @@ export default function Studio({ onEvent = () => {} }) {
           <button onClick={() => setGates([])}>Clear</button>
         </div>
 
-        <div className="palette">
-          {[...SINGLE, ...ROTATION, ...TWO].map((name) => (
-            <button
-              key={name}
-              className={selected === name ? "gate selected" : "gate"}
-              onClick={() => explainGate(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <GatePalette selected={selected} onSelect={explainGate} />
 
-        <div className="circuit">
-          {qubitOptions.map((qubit) => (
-            <div className="wire" key={qubit}>
-              <span className="wire-label">q{qubit}</span>
-              {gates.map((gate, index) => {
-                const here =
-                  gate.target === qubit || gate.control === qubit;
-                return (
-                  <span
-                    key={index}
-                    className={here ? "cell filled" : "cell"}
-                    title={`Step ${index + 1}: ${gate.name}`}
-                  >
-                    {gate.target === qubit
-                      ? gate.name
-                      : gate.control === qubit
-                        ? "●"
-                        : ""}
-                  </span>
-                );
-              })}
-              {gates.length === 0 ? (
-                <span className="muted">empty, add a gate above</span>
-              ) : null}
-            </div>
-          ))}
-        </div>
-        <p className="muted">
-          Steps: {gates.map((g) => g.name).join(" then ") || "none yet"}.
-          Labels read q0 first, so |10&gt; means q0 is 1.
-        </p>
+        <CircuitGrid qubitOptions={qubitOptions} gates={gates} />
       </section>
+
+      <MultiSimulator results={results} />
 
       <section className="grid">
-        <div className="card">
-          <h2>Multi-simulator studio</h2>
-          <p className="muted">
-            Same circuit, three Qiskit Aer runs. Ideal is exact, noisy adds
-            10% depolarising error, shots samples 1024 measurements.
-          </p>
-          <Bars title="Ideal statevector" probabilities={results.ideal?.probabilities} />
-          <Bars title="Noisy hardware model" probabilities={results.noisy?.probabilities} />
-          <Bars title="Shots, 1024 samples" probabilities={results.shots?.probabilities} />
-        </div>
-        <div className="card">
-          <Bloch vector={results.ideal?.bloch_q0} />
-          <h3>State vector</h3>
-          {(results.ideal?.amplitudes || []).map((amp) => (
-            <p className="mono" key={amp.label}>
-              |{amp.label}&gt; {amp.real.toFixed(3)}
-              {amp.imag >= 0 ? " + " : " - "}
-              {Math.abs(amp.imag).toFixed(3)}i
-            </p>
-          ))}
-        </div>
+        <AlgorithmStudio
+          marked={marked}
+          setMarked={setMarked}
+          algorithm={algorithm}
+          onRun={runAlgorithm}
+        />
+        <TutorPanel
+          text={tutorText}
+          question={question}
+          setQuestion={setQuestion}
+          onAsk={askTutor}
+        />
       </section>
 
-      <section className="grid">
-        <div className="card">
-          <h2>Algorithm studio</h2>
-          <div className="row">
-            <label>
-              Grover marked state
-              <select value={marked} onChange={(e) => setMarked(e.target.value)}>
-                {["00", "01", "10", "11"].map((state) => (
-                  <option key={state} value={state}>|{state}&gt;</option>
-                ))}
-              </select>
-            </label>
-            <button className="primary" onClick={() => runAlgorithm("grover")}>
-              Run Grover
-            </button>
-            <button onClick={() => runAlgorithm("balanced")}>
-              Deutsch-Jozsa balanced
-            </button>
-            <button onClick={() => runAlgorithm("constant")}>
-              Deutsch-Jozsa constant
-            </button>
-          </div>
-          {algorithm ? (
-            <>
-              <p>{algorithm.note}</p>
-              <Bars probabilities={algorithm.probabilities} />
-            </>
-          ) : (
-            <p className="muted">
-              Grover finds a marked state. Deutsch-Jozsa tells constant from
-              balanced in one query. Running one loads its gates above.
-            </p>
-          )}
-        </div>
-
-        <div className="card">
-          <h2>AI tutor</h2>
-          <p>{tutorText}</p>
-          <div className="row">
-            <input
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && askTutor()}
-              placeholder="Ask about entanglement, noise, Grover..."
-            />
-            <button onClick={askTutor}>Ask</button>
-          </div>
-          <p className="muted">
-            Works offline with checked explanations. A Groq key can be added
-            later through the backend environment.
-          </p>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2>Challenges</h2>
-        <div className="challenge-grid">
-          {challenges.map((challenge) => (
-            <div className="challenge" key={challenge.id}>
-              <strong>{challenge.title}</strong>
-              <p>{challenge.goal}</p>
-              <button onClick={() => checkChallenge(challenge)}>
-                Check my circuit
-              </button>
-              {challengeResult?.challenge_id === challenge.id ? (
-                <p className={challengeResult.passed ? "pass" : "fail"}>
-                  {challengeResult.passed
-                    ? "Passed. Circuit matches the target."
-                    : `Not yet. Hint: ${challengeResult.hint}`}
-                </p>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </section>
+      <ChallengeGrid
+        challenges={challenges}
+        result={challengeResult}
+        onCheck={checkChallenge}
+      />
 
     </div>
   );

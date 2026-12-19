@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../services/api.js";
-import Bars from "../components/charts/ProbabilityBars.jsx";
+import ProbabilityBars from "../components/charts/ProbabilityBars.jsx";
 import { PUZZLES, PUZZLE_GATES } from "../data/puzzles.js";
 
 export default function Puzzles({ progress, update }) {
@@ -90,7 +90,7 @@ export default function Puzzles({ progress, update }) {
       <section className="card">
         <h2>Level {puzzle.level}: {puzzle.title}</h2>
         <p>{puzzle.goal}</p>
-        <Bars title="Target" probabilities={puzzle.target} />
+        <ProbabilityBars title="Target" probabilities={puzzle.target} />
 
         <div className="palette">
           {PUZZLE_GATES.map((name) => (
@@ -147,7 +147,7 @@ export default function Puzzles({ progress, update }) {
         {error ? <p className="fail">{error}</p> : null}
         {result ? (
           <>
-            <Bars title="Your result" probabilities={result.probabilities} />
+            <ProbabilityBars title="Your result" probabilities={result.probabilities} />
             <p className={result.passed ? "pass" : "fail"}>
               {result.passed
                 ? "Solved. The Qiskit result matches the target."
