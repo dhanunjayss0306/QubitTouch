@@ -1,65 +1,45 @@
-/* Pages: learn, roadmap, skills, badges, race, admin, auth. */
-
-.status {
-  border: 1px solid var(--border-glass);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 600;
+/* Pages: learn, roadmap, skills, badges, race, admin, auth.
+   Same page structure, flat white cards and clean borders. */
+.auth-card {
+  display: grid; gap: 12px; max-width: 520px;
+  background: #FFFFFF; border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px;
 }
-
-.auth-card { display: grid; gap: 12px; max-width: 520px; }
-
 .auth-bar { align-items: center; }
-
-.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-
-.module { margin-bottom: 0; }
-
-.module ul { line-height: 1.7; padding-left: 20px; }
-
-.tag { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 600; }
-
-.quiz { border: 1px solid var(--border-glass); border-radius: 12px; margin: 14px 0; padding: 14px 16px; }
-
-.quiz legend { font-weight: 600; padding: 0 6px; }
-
-.quiz-option { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 8px 0; }
-
-.roadmap { line-height: 1.9; }
-
-.radar { width: 100%; max-width: 420px; }
-
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.module { margin-bottom: 0; background: #FFFFFF; }
+.module ul { line-height: 1.7; padding-left: 20px; color: var(--text-secondary); }
+.tag {
+  display: inline-block; border: 1px solid var(--accent); color: var(--accent);
+  background: var(--accent-soft); border-radius: var(--radius-sm);
+  padding: 3px 8px; font-size: 13px; font-weight: 600;
+}
+.quiz { border: 1px solid var(--border); border-radius: var(--radius-md); margin: 14px 0; padding: 14px 16px; background: #FFFFFF; }
+.quiz legend { font-weight: 600; padding: 0 6px; color: var(--text-primary); }
+.quiz-option { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 8px 0; min-height: 44px; }
+.quiz-option input { min-height: auto; width: 20px; height: 20px; accent-color: var(--accent); }
+.roadmap { line-height: 1.9; color: var(--text-secondary); }
+.radar { width: 100%; max-width: 420px; height: auto; }
 .skill-row { grid-template-columns: 180px 1fr 52px; }
-
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
-
-.stat { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
-
-.stat strong { font-size: 28px; color: var(--accent); }
-
+.stat { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; display: grid; gap: 4px; background: #FFFFFF; color: var(--text-secondary); }
+.stat strong { font-size: 28px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-
-.badge { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; opacity: 0.55; }
-
-.badge.earned { opacity: 1; border-color: var(--accent); }
-
-.badge-mark { font-size: 28px; color: var(--accent); display: block; }
-
+.badge { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: #FFFFFF; color: var(--text-secondary); }
+.badge.earned { border-color: var(--accent); }
+.badge-mark {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  font-size: 0.8rem; font-weight: 800; color: var(--text-muted); margin-bottom: 10px;
+}
+.badge.earned .badge-mark { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .race-lane { margin: 18px 0; }
-
 .race-track { height: 26px; }
-
-.table-wrap { overflow-x: auto; }
-
+.table-wrap { overflow-x: auto; scroll-behavior: smooth; }
 .heatmap { display: grid; grid-template-columns: repeat(28, 1fr); gap: 4px; max-width: 720px; }
-
-.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid var(--border-glass); }
-
-/* Page cards: modules, badges, stats, heatmap on glass. */
-.module, .badge, .stat, .quiz { background: var(--bg-glass); backdrop-filter: blur(10px); }
-.badge.earned { box-shadow: var(--shadow-glow); }
-.stat strong { background: var(--gradient-1); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.tag { background: rgba(37, 99, 235, 0.16); color: #93c5fd; }
-.heat-cell { background: rgba(148, 163, 255, 0.10); }
-.auth-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px; backdrop-filter: blur(14px); }
+.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-muted); }
+@media (max-width: 640px) {
+  .skill-row { grid-template-columns: 110px 1fr 44px; }
+  .heatmap { grid-template-columns: repeat(14, 1fr); }
+  .stat-grid, .badge-grid { grid-template-columns: 1fr; }
+}
