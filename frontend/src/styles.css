@@ -136,3 +136,8 @@ button.primary:hover { color: #FFFFFF; }
 }
 
 footer { color: #6E6E73; font-size: 14px; margin-top: 8px; }
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.tab.selected { background: #0071E3; border-color: #0071E3; color: #FFFFFF; }
+.auth-card { display: grid; gap: 12px; max-width: 520px; }
+.auth-bar { align-items: center; }
