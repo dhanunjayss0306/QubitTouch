@@ -2,11 +2,13 @@ import { useState } from "react";
 import Studio from "./Studio.jsx";
 import Auth from "./Auth.jsx";
 import Learn from "./pages/Learn.jsx";
+import Roadmap from "./pages/Roadmap.jsx";
 import { useQubitTouch } from "./store.js";
 
 const TABS = [
   { id: "studio", label: "Studio" },
   { id: "learn", label: "Learn" },
+  { id: "roadmap", label: "Roadmap" },
 ];
 
 export default function App() {
@@ -48,6 +50,13 @@ export default function App() {
       {tab === "studio" ? <Studio onEvent={logEvent} /> : null}
       {tab === "learn" ? (
         <Learn progress={progress} update={update} />
+      ) : null}
+      {tab === "roadmap" ? (
+        <Roadmap
+          progress={progress}
+          update={update}
+          goLearn={() => setTab("learn")}
+        />
       ) : null}
 
       <footer>
