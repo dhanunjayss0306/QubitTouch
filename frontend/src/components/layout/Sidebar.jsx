@@ -9,7 +9,9 @@ const NAV = [
   { id: "admin", icon: "AD", label: "Admin" },
 ];
 
-export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) {
+import { dailyStreak, totalXp } from "../../services/gamification.js";
+
+export default function Sidebar({ tab, setTab, user, completed, onToggleAuth, progress }) {
   const knowledge = Math.round((completed / 24) * 100);
   return (
     <aside className="sidebar">
@@ -48,6 +50,11 @@ export default function Sidebar({ tab, setTab, user, completed, onToggleAuth }) 
           <div className="progress-fill" style={{ width: `${knowledge}%` }} />
         </div>
         <p className="muted">{completed}/24 modules done</p>
+        {progress ? (
+          <p className="muted">
+            {totalXp(progress)} XP · {dailyStreak(progress)} day streak
+          </p>
+        ) : null}
         <button className="sidebar-login" onClick={onToggleAuth}>
           {user ? user.name : "Log in"}
         </button>
