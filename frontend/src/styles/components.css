@@ -4,7 +4,7 @@
 
 .gate { min-width: 52px; }
 
-.gate.selected { background: #0071E3; border-color: #0071E3; color: #FFFFFF; }
+.gate.selected { background: var(--gradient-2); border-color: transparent; color: #fff; box-shadow: var(--shadow-glow); }
 
 .circuit { display: grid; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
 
@@ -18,12 +18,12 @@
   flex: 0 0 52px;
   display: grid;
   place-items: center;
-  border-top: 2px solid #D2D2D7;
+  border-top: 2px solid var(--border-glass);
   font-weight: 700;
   font-size: 14px;
 }
 
-.cell.filled { border: 2px solid #0071E3; border-radius: 8px; color: #0071E3; }
+.cell.filled { border: 2px solid var(--accent); border-radius: 8px; color: var(--accent); }
 
 .bars { margin-bottom: 8px; }
 
@@ -35,11 +35,11 @@
   margin: 6px 0;
 }
 
-.bar-label { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+.bar-label { font-family: var(--font-mono); font-weight: 600; }
 
-.bar-track { height: 16px; background: #F5F5F7; border-radius: 4px; }
+.bar-track { height: 16px; background: rgba(148,163,255,0.14); border-radius: 4px; }
 
-.bar-fill { height: 100%; background: #0071E3; border-radius: 4px; transition: width 0.25s ease; }
+.bar-fill { height: 100%; background: var(--gradient-1); border-radius: 4px; transition: width 0.25s ease; }
 
 .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -53,10 +53,18 @@
   gap: 16px;
 }
 
-.challenge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; }
+.challenge { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; }
 
-.pass { color: #137333; font-weight: 600; }
+.pass { color: var(--success); font-weight: 600; }
 
-.fail { color: #B3261E; font-weight: 600; }
+.fail { color: var(--danger); font-weight: 600; }
 
-.bar-fill.classical { background: #6E6E73; }
+.bar-fill.classical { background: var(--text-muted); }
+
+/* Circuit canvas and gate cells, quantumai builder feel. */
+.circuit { background: rgba(7, 11, 26, 0.55); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 16px; }
+.cell.filled { background: var(--gradient-2); color: #fff; border-color: transparent; box-shadow: var(--shadow-glow); font-family: var(--font-mono); }
+.wire-label { font-family: var(--font-mono); color: #93c5fd; }
+.gate { font-family: var(--font-mono); min-width: 56px; }
+.challenge { background: var(--bg-glass); backdrop-filter: blur(10px); }
+.bloch canvas { background: radial-gradient(circle, rgba(37,99,235,0.16), transparent 70%); border-radius: 50%; }

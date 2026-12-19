@@ -1,7 +1,7 @@
 /* Pages: learn, roadmap, skills, badges, race, admin, auth. */
 
 .status {
-  border: 1px solid #D2D2D7;
+  border: 1px solid var(--border-glass);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 14px;
@@ -18,9 +18,9 @@
 
 .module ul { line-height: 1.7; padding-left: 20px; }
 
-.tag { display: inline-block; border: 1px solid #0071E3; color: #0071E3; border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 600; }
+.tag { display: inline-block; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 600; }
 
-.quiz { border: 1px solid #D2D2D7; border-radius: 12px; margin: 14px 0; padding: 14px 16px; }
+.quiz { border: 1px solid var(--border-glass); border-radius: 12px; margin: 14px 0; padding: 14px 16px; }
 
 .quiz legend { font-weight: 600; padding: 0 6px; }
 
@@ -34,17 +34,17 @@
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
 
-.stat { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+.stat { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
 
-.stat strong { font-size: 28px; color: #0071E3; }
+.stat strong { font-size: 28px; color: var(--accent); }
 
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 
-.badge { border: 1px solid #D2D2D7; border-radius: 12px; padding: 16px; opacity: 0.55; }
+.badge { border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; opacity: 0.55; }
 
-.badge.earned { opacity: 1; border-color: #0071E3; }
+.badge.earned { opacity: 1; border-color: var(--accent); }
 
-.badge-mark { font-size: 28px; color: #0071E3; display: block; }
+.badge-mark { font-size: 28px; color: var(--accent); display: block; }
 
 .race-lane { margin: 18px 0; }
 
@@ -54,4 +54,12 @@
 
 .heatmap { display: grid; grid-template-columns: repeat(28, 1fr); gap: 4px; max-width: 720px; }
 
-.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid #D2D2D7; }
+.heat-cell { aspect-ratio: 1; border-radius: 3px; border: 1px solid var(--border-glass); }
+
+/* Page cards: modules, badges, stats, heatmap on glass. */
+.module, .badge, .stat, .quiz { background: var(--bg-glass); backdrop-filter: blur(10px); }
+.badge.earned { box-shadow: var(--shadow-glow); }
+.stat strong { background: var(--gradient-1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tag { background: rgba(37, 99, 235, 0.16); color: #93c5fd; }
+.heat-cell { background: rgba(148, 163, 255, 0.10); }
+.auth-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px; backdrop-filter: blur(14px); }
