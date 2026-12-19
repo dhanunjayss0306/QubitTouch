@@ -8,8 +8,7 @@ import Race from "./pages/Race.jsx";
 import Puzzles from "./pages/Puzzles.jsx";
 import Admin from "./pages/Admin.jsx";
 import AuthPanel from "./components/layout/AuthPanel.jsx";
-import Header from "./components/layout/Header.jsx";
-import TabNav from "./components/layout/TabNav.jsx";
+import Sidebar from "./components/layout/Sidebar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import { useQubitTouch } from "./hooks/useQubitTouch.js";
 
@@ -19,14 +18,16 @@ export default function App() {
   const [showAuth, setShowAuth] = useState(false);
 
   return (
-    <div className="page">
-      <Header
+    <div className="app-layout">
+      <Sidebar
+        tab={tab}
+        setTab={setTab}
         user={user}
         completed={progress.completedModules.length}
         onToggleAuth={() => setShowAuth((s) => !s)}
       />
+      <main className="main-content">
       {showAuth ? <AuthPanel user={user} setUser={setUser} /> : null}
-      <TabNav tab={tab} setTab={setTab} />
       {tab === "studio" ? <Studio onEvent={logEvent} /> : null}
       {tab === "learn" ? <Learn progress={progress} update={update} /> : null}
       {tab === "skills" ? <Skills progress={progress} /> : null}
@@ -44,6 +45,7 @@ export default function App() {
         />
       ) : null}
       <Footer />
+      </main>
     </div>
   );
 }
